@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="app-meta-title">NovaHR | النظام المتكامل لشؤون الموظفين والمقاولات</title>
+  <!-- نظام التنسيق الرئيسي المطور -->
+  <link rel="stylesheet" href="style.css">
+  <!-- مكتبة الأيقونات Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- ==================== بوابة تسجيل الدخول (LOGIN SCREEN) ==================== -->
+  <div class="login-view-wrapper" id="login-screen">
+    <div class="login-card">
+      <div class="login-logo-container" id="login-logo-container">
+        <span id="login-logo-default">HR</span>
+        <img id="login-logo-img" class="login-logo-img" style="display:none;" alt="Logo">
+      </div>
+      <h2 class="login-title" id="lbl-login-title">بوابة شؤون الموظفين NovaHR</h2>
+      <p class="login-subtitle" id="lbl-login-subtitle">يرجى تسجيل الدخول للولوج إلى النظام ومقاولات المشروع</p>
+      
+      <form id="form-login" onsubmit="event.preventDefault(); handleLogin();">
+        <div class="form-group" style="text-align: right;">
+          <label class="form-label" id="lbl-login-email">البريد الإلكتروني</label>
+          <input type="email" class="form-control" id="login-email" required placeholder="admin@novahr.com" value="admin@novahr.com">
+        </div>
+        <div class="form-group" style="text-align: right; margin-bottom: 12px;">
+          <label class="form-label" id="lbl-login-password">كلمة المرور</label>
+          <input type="password" class="form-control" id="login-password" required placeholder="••••••••" value="admin123">
+        </div>
+        
+        <!-- خانة تذكرني المضافة للمرحلة الثالثة -->
+        <label class="remember-me-container">
+          <input type="checkbox" id="login-remember">
+          <span id="lbl-login-remember">تذكرني على هذا الجهاز</span>
+        </label>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+          <i data-lucide="log-in"></i>
+          <span id="lbl-login-btn">تسجيل الدخول للنظام</span>
+        </button>
+      </form>
+      
+      <p style="font-size:11px; color: var(--text-muted); margin-top:20px;">
+        البيانات الافتراضية للمراجعة:<br>
+        المدير المسؤول: admin@novahr.com / admin123<br>
+        المشرف 1: moderator1@novahr.com / 123
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== واجهة النظام الرئيسية (APP LAYOUT) ==================== -->
+  <div class="app-container" id="app-main-layout" style="display: none;">
+    
+    <!-- القائمة الجانبية (Sidebar) -->
+    <aside class="sidebar" id="app-sidebar">
+      <!-- ربط الشعار والاسم بالصفحة الرئيسية -->
+      <div class="sidebar-brand" onclick="switchTab('dashboard')">
+        <div class="sidebar-logo" id="brand-logo-container">
+          <span id="brand-logo-default">N</span>
+          <img id="brand-logo-img" class="brand-logo-img" style="display:none;" alt="Logo">
+        </div>
+        <span class="brand-text" id="lbl-brand-name">NovaHR</span>
+        <!-- زر إغلاق الشريط الجانبي في الهواتف -->
+        <button class="btn-icon hamburger-btn" style="margin-right: auto;" onclick="event.stopPropagation(); toggleSidebar(false);">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <div class="menu-item active" id="tab-btn-dashboard" onclick="switchTab('dashboard')">
+          <i data-lucide="layout-dashboard"></i>
+          <span id="sidebar-lbl-dashboard">لوحة التحكم</span>
+        </div>
+        <div class="menu-item" id="tab-btn-employees" onclick="switchTab('employees')">
+          <i data-lucide="users"></i>
+          <span id="sidebar-lbl-employees">سجل الموظفين</span>
+        </div>
+        <div class="menu-item" id="tab-btn-attendance" onclick="switchTab('attendance')">
+          <i data-lucide="calendar-check"></i>
+          <span id="sidebar-lbl-attendance">الحضور والانصراف</span>
+        </div>
+        <div class="menu-item" id="tab-btn-leaves" onclick="switchTab('leaves')">
+          <i data-lucide="plane"></i>
+          <span id="sidebar-lbl-leaves">طلبات الإجازات</span>
+        </div>
+        <div class="menu-item" id="tab-btn-leave-settings" onclick="switchTab('leave-settings')">
+          <i data-lucide="sliders"></i>
+          <span id="sidebar-lbl-leave-settings">إعدادات الإجازات</span>
+        </div>
+        <div class="menu-item" id="tab-btn-projects" onclick="switchTab('projects')">
+          <i data-lucide="briefcase"></i>
+          <span id="sidebar-lbl-projects">المشاريع ومراكز التكلفة</span>
+        </div>
+        <div class="menu-item" id="tab-btn-perf-rewards" onclick="switchTab('perf-rewards')">
+          <i data-lucide="award"></i>
+          <span id="sidebar-lbl-perf-rewards">الأداء والحوافز</span>
+        </div>
+        <div class="menu-item" id="tab-btn-admin" onclick="switchTab('admin')">
+          <i data-lucide="settings"></i>
+          <span id="sidebar-lbl-admin">الإعدادات الإدارية</span>
+        </div>
+      </nav>
+      
+      <!-- ربط اسم وصورة المسؤول بصفحة الإعدادات للمسؤول فقط -->
+      <div class="sidebar-footer" id="sidebar-user-footer" onclick="handleUserFooterClick()">
+        <div class="user-avatar" id="current-user-avatar">HR</div>
+        <div class="user-info">
+          <span class="user-name" id="display-user-name">إدارة شؤون الموظفين</span>
+          <span class="user-role" id="display-user-role">مسؤول النظام (Admin)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- واجهة التطبيق الرئيسية (Main Content Wrapper) -->
+    <div class="main-wrapper">
+      
+      <!-- شريط الرأس الأعلى (Header) -->
+      <header class="header-bar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <!-- زر همبرغر للهواتف المحمولة -->
+          <button class="btn-icon hamburger-btn" onclick="toggleSidebar(true)">
+            <i data-lucide="menu"></i>
+          </button>
+          
+          <div class="header-title-section">
+            <h1 id="header-title">لوحة التحكم</h1>
+            <p id="header-subtitle">ملخص عام لأداء الشركة وحالة الموظفين اليوم.</p>
+          </div>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-success" id="btn-quick-attendance" onclick="openModal('modal-quick-attendance')">
+            <i data-lucide="clock"></i>
+            <span id="lbl-quick-attendance-btn">تسجيل حضور سريع</span>
+          </button>
+          
+          <!-- قائمة الإشعارات المنسدلة -->
+          <div class="header-dropdown">
+            <button class="btn btn-icon" onclick="toggleDropdown('dropdown-notifications')" title="الإشعارات">
+              <i data-lucide="bell"></i>
+              <span class="badge-dot" id="notify-dot"></span>
+            </button>
+            <div class="dropdown-menu" id="dropdown-notifications">
+              <div class="dropdown-header">
+                <span id="lbl-notify-header">الإشعارات والنشاطات الأخيرة</span>
+                <span style="color: var(--accent-color); cursor:pointer;" onclick="clearNotifications()" id="lbl-notify-clear">مسح الكل</span>
+              </div>
+              <div class="dropdown-items-list" id="notifications-list">
+                <!-- تعبأ ديناميكياً بأحدث الأنشطة -->
+              </div>
+            </div>
+          </div>
+
+          <!-- قائمة الملف الشخصي والمسؤول -->
+          <div class="header-dropdown">
+            <button class="btn btn-icon" onclick="toggleDropdown('dropdown-profile')" title="حساب المشرف">
+              <i data-lucide="user"></i>
+            </button>
+            <div class="dropdown-menu" id="dropdown-profile" style="left: 0; width: 220px;">
+              <div class="dropdown-header" id="lbl-profile-header">المسؤول الحالي</div>
+              <div class="dropdown-items-list">
+                <a class="dropdown-item-link" onclick="openCurrentUserProfileModal()">
+                  <i data-lucide="user-cog" style="width:16px;height:16px;"></i>
+                  <span id="lbl-profile-my-details">الملف الشخصي</span>
+                </a>
+                <a class="dropdown-item-link" onclick="openModal('modal-change-password')">
+                  <i data-lucide="key" style="width:16px;height:16px;"></i>
+                  <span id="lbl-profile-change-pass">تعديل كلمة السر</span>
+                </a>
+                <a class="dropdown-item-link" onclick="handleLogout()" style="color: var(--danger);">
+                  <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+                  <span id="lbl-profile-logout">تسجيل الخروج</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <!-- تغيير المظهر (فاتح / داكن) -->
+          <button class="btn btn-icon" onclick="toggleTheme()" title="تغيير المظهر">
+            <i data-lucide="moon" id="theme-icon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- محتوى الصفحات الرئيسي (Body) -->
+      <main class="content-body">
+        
+        <!-- 1. صفحة لوحة التحكم (Dashboard) -->
+        <section class="tab-page active" id="tab-page-dashboard">
+          
+          <!-- شبكة الإحصائيات التفاعلية -->
+          <div class="metrics-grid" id="dashboard-metrics-grid">
+            <div class="metric-card" id="dash-card-total-emp" onclick="switchTab('employees')">
+              <div class="metric-info">
+                <h3 id="dash-card-lbl-total-emp">إجمالي الموظفين</h3>
+                <div class="metric-value" id="metric-total-emp">0</div>
+                <div class="metric-change up">
+                  <i data-lucide="arrow-up-right"></i>
+                  <span>موظفون نشطون بالشركة</span>
+                </div>
+              </div>
+              <div class="metric-icon">
+                <i data-lucide="users"></i>
+              </div>
+            </div>
+            
+            <div class="metric-card" id="dash-card-attendance" onclick="switchTab('attendance')">
+              <div class="metric-info">
+                <h3 id="dash-card-lbl-attendance">حضور اليوم</h3>
+                <div class="metric-value" id="metric-attendance-today">0%</div>
+                <div class="metric-change up" id="metric-attendance-change">
+                  <i data-lucide="check-circle"></i>
+                  <span id="metric-attendance-status-txt">الجميع في الخدمة</span>
+                </div>
+              </div>
+              <div class="metric-icon">
+                <i data-lucide="user-check"></i>
+              </div>
+            </div>
+
+            <div class="metric-card" id="dash-card-pending-leaves" onclick="switchTab('leaves')">
+              <div class="metric-info">
+                <h3 id="dash-card-lbl-pending-leaves">إجازات معلقة</h3>
+                <div class="metric-value" id="metric-pending-leaves">0</div>
+                <div class="metric-change" style="color: var(--warning)">
+                  <i data-lucide="alert-circle"></i>
+                  <span>تحتاج مراجعة واعتماد</span>
+                </div>
+              </div>
+              <div class="metric-icon" style="color: var(--warning)">
+                <i data-lucide="file-text"></i>
+              </div>
+            </div>
+
+            <div class="metric-card" id="dash-card-resignations" onclick="handleResignationsClick()">
+              <div class="metric-info">
+                <h3 id="dash-card-lbl-resignations">إجمالي الاستقالات</h3>
+                <div class="metric-value" id="metric-total-resignations" style="color: var(--danger);">0</div>
+                <div class="metric-change" style="color: var(--danger)">
+                  <i data-lucide="user-minus"></i>
+                  <span>إنهاء الخدمة والمستقيلين</span>
+                </div>
+              </div>
+              <div class="metric-icon" style="color: var(--danger);">
+                <i data-lucide="user-x"></i>
+              </div>
+            </div>
+
+            <div class="metric-card" id="dash-card-kpi" onclick="switchTab('performance')">
+              <div class="metric-info">
+                <h3 id="dash-card-lbl-kpi">متوسط أداء العمل (KPIs)</h3>
+                <div class="metric-value" id="metric-average-kpi">0%</div>
+                <div class="metric-change up">
+                  <i data-lucide="trending-up"></i>
+                  <span>معدل انضباط وإنتاجية ممتاز</span>
+                </div>
+              </div>
+              <div class="metric-icon" style="color: var(--success)">
+                <i data-lucide="star"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- الرسوم البيانية والنشاطات -->
+          <div class="dashboard-row">
+            <!-- مخطط الحضور البياني -->
+            <div class="dashboard-panel">
+              <div class="panel-header">
+                <h3 class="panel-title" id="dash-lbl-attendance-chart">
+                  <i data-lucide="bar-chart-2" style="color: var(--accent-color)"></i>
+                  معدل الانضباط اليومي (آخر 5 أيام)
+                </h3>
+              </div>
+              <div class="bar-chart-container" id="attendance-bar-chart">
+                <!-- تعبأ ديناميكياً -->
+              </div>
+            </div>
+            
+            <!-- لوحة النشاطات الأخيرة -->
+            <div class="dashboard-panel">
+              <div class="panel-header">
+                <h3 class="panel-title" id="dash-lbl-activities">
+                  <i data-lucide="activity" style="color: var(--info)"></i>
+                  النشاطات الأخيرة
+                </h3>
+              </div>
+              <div class="activity-list" id="dashboard-activities">
+                <!-- تعبأ ديناميكياً -->
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. صفحة سجل الموظفين ومسوغات التعيين (Employees) -->
+        <section class="tab-page" id="tab-page-employees">
+          
+          <!-- أزرار تبديل العرض بين الموظفين ومسوغات التعيين -->
+          <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px;">
+            <button class="btn btn-secondary" id="btn-toggle-emp-dir" onclick="toggleEmployeeView('dir')">سجل الموظفين والعمالة</button>
+            <button class="btn btn-secondary" id="btn-toggle-onboarding-docs" onclick="toggleEmployeeView('docs')">متابعة مسوغات التعيين ومواعيد التجديد</button>
+          </div>
+
+          <div class="actions-bar">
+            <div class="search-wrapper">
+              <input type="text" class="search-input" id="search-employees" placeholder="ابحث بالاسم، المسمى، أو الرقم الوظيفي..." oninput="filterEmployees()">
+              <i data-lucide="search"></i>
+            </div>
+            
+            <div class="filters-wrapper">
+              <select class="select-filter" id="filter-department" onchange="filterEmployees()">
+                <option value="">جميع الأقسام</option>
+              </select>
+
+              <select class="select-filter" id="filter-branch" onchange="filterEmployees()">
+                <option value="">جميع الفروع</option>
+              </select>
+
+              <select class="select-filter" id="filter-contracting" onchange="filterEmployees()">
+                <option value="">جميع أقسام المقاولات</option>
+              </select>
+
+              <select class="select-filter" id="filter-status" onchange="filterEmployees()">
+                <option value="">تصفية الخدمة: النشطين</option>
+                <option value="Active">نشط (Active)</option>
+                <option value="Onboarding">تهيئة (Onboarding)</option>
+                <option value="Suspended">موقوف مؤقتاً (Suspended)</option>
+                <option value="Terminated">مستقيل/منتهي الخدمة (Terminated)</option>
+                <option value="All">جميع الحالات (نشط ومنتهي)</option>
+              </select>
+
+              <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('employees-table-print', 'employee_directory')" title="تصدير شيت Excel">
+                <i data-lucide="download"></i>
+                <span>تصدير Excel</span>
+              </button>
+              <button class="btn btn-secondary btn-mini" onclick="window.print()" title="طباعة الصفحة الحالية">
+                <i data-lucide="printer"></i>
+                <span>طباعة</span>
+              </button>
+              
+              <button class="btn btn-primary" onclick="openModal('modal-add-employee')">
+                <i data-lucide="user-plus"></i>
+                <span id="btn-lbl-add-employee">تعيين موظف/عامل جديد</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- أ) جدول الموظفين الفعلي -->
+          <div class="table-responsive" id="employees-directory-view-table">
+            <table class="table-premium" id="employees-table-print">
+              <thead>
+                <tr>
+                  <th id="th-emp-id">الرقم الوظيفي</th>
+                  <th id="th-emp-name">الموظف / العامل</th>
+                  <th id="th-emp-title">المسمى الوظيفي</th>
+                  <th id="th-emp-type">نوع التوظيف</th>
+                  <th id="th-emp-dept">القسم والفروع</th>
+                  <th id="th-emp-contracting">قسم المقاولات</th>
+                  <th id="th-emp-salary">الراتب الأساسي / اليومية</th>
+                  <th id="th-emp-status">الحالة</th>
+                  <th id="th-emp-actions">العمليات</th>
+                </tr>
+              </thead>
+              <tbody id="employees-table-body">
+                <!-- تعبأ ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ب) جدول مسوغات التعيين وصلاحياتها -->
+          <div class="table-responsive" id="onboarding-docs-view-table" style="display: none;">
+            <table class="table-premium" id="onboarding-docs-table-print">
+              <thead>
+                <tr>
+                  <th>الرقم الوظيفي</th>
+                  <th>الموظف</th>
+                  <th>نوع التعيين</th>
+                  <th>حالة الفيش والتشبيه</th>
+                  <th>صورة البطاقة / انتهاء الصلاحية</th>
+                  <th>برنت التأمين</th>
+                  <th>الكشف الطبي استمارة 111</th>
+                  <th>شهادة التجنيد والجيش</th>
+                  <th>المستندات المهنية والرخصة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="onboarding-docs-table-body">
+                <!-- تعبأ ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. صفحة الحضور والانصراف (Attendance) -->
+        <section class="tab-page" id="tab-page-attendance">
+          
+          <div class="attendance-overview">
+            <div class="attendance-stat-box">
+              <div class="attendance-stat-num" id="attend-stat-active" style="color: var(--success)">0</div>
+              <div class="attendance-stat-label">المتواجدون حالياً</div>
+            </div>
+            <div class="attendance-stat-box">
+              <div class="attendance-stat-num" id="attend-stat-late" style="color: var(--warning)">0</div>
+              <div class="attendance-stat-label">المتأخرون اليوم</div>
+            </div>
+            <div class="attendance-stat-box">
+              <div class="attendance-stat-num" id="attend-stat-absent" style="color: var(--danger)">0</div>
+              <div class="attendance-stat-label">الغياب اليوم</div>
+            </div>
+            <div class="attendance-stat-box">
+              <div class="attendance-stat-num" id="attend-stat-percentage" style="color: var(--accent-color)">0%</div>
+              <div class="attendance-stat-label">نسبة الحضور اليوم</div>
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <div class="search-wrapper">
+              <input type="text" class="search-input" id="search-attendance" placeholder="ابحث بالاسم أو الرقم الوظيفي..." oninput="filterAttendance()">
+              <i data-lucide="search"></i>
+            </div>
+            
+            <div class="filters-wrapper">
+              <input type="date" class="select-filter" id="attendance-filter-date" onchange="loadAttendanceTable()">
+              <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('attendance-table-print', 'attendance')" title="تصدير شيت Excel">
+                <i data-lucide="download"></i>
+                <span>تصدير Excel</span>
+              </button>
+              <button class="btn btn-secondary btn-mini" onclick="window.print()" title="طباعة">
+                <i data-lucide="printer"></i>
+                <span>طباعة</span>
+              </button>
+              <button class="btn btn-secondary" onclick="resetAttendanceDate()">
+                <span>اليوم</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table-premium" id="attendance-table-print">
+              <thead>
+                <tr>
+                  <th>الرقم الوظيفي</th>
+                  <th>الموظف</th>
+                  <th>القسم</th>
+                  <th>توقيت الحضور</th>
+                  <th>توقيت الانصراف</th>
+                  <th>الحالة</th>
+                  <th>العمليات</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body">
+                <!-- تعبأ ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- 4. صفحة الإجازات (Leaves Requests) -->
+        <section class="tab-page" id="tab-page-leaves">
+          <div class="actions-bar">
+            <div class="search-wrapper">
+              <input type="text" class="search-input" id="search-leaves" placeholder="ابحث عن إجازة بالاسم أو الرقم الوظيفي..." oninput="filterLeaves()">
+              <i data-lucide="search"></i>
+            </div>
+            
+            <div class="filters-wrapper">
+              <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('leaves-table-print', 'leaves_requests')" title="تصدير شيت Excel">
+                <i data-lucide="download"></i>
+                <span>تصدير Excel</span>
+              </button>
+              <button class="btn btn-secondary btn-mini" onclick="window.print()" title="طباعة">
+                <i data-lucide="printer"></i>
+                <span>طباعة</span>
+              </button>
+              <button class="btn btn-primary" onclick="openModal('modal-add-leave')">
+                <i data-lucide="plus-circle"></i>
+                <span>تقديم طلب إجازة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table-premium" id="leaves-table-print">
+              <thead>
+                <tr>
+                  <th>اسم الموظف</th>
+                  <th>الرقم الوظيفي</th>
+                  <th>نوع الإجازة</th>
+                  <th>تاريخ البدء</th>
+                  <th>تاريخ الانتهاء</th>
+                  <th>المدة (أيام)</th>
+                  <th>السبب</th>
+                  <th>الحالة</th>
+                  <th>القرارات</th>
+                </tr>
+              </thead>
+              <tbody id="leaves-table-body">
+                <!-- تعبأ ديناميكياً -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4.مكرر صفحة إعدادات الإجازات (Leave Settings) -->
+        <section class="tab-page" id="tab-page-leave-settings">
+          <!-- عناوين الإجازات المحددة طبقاً للمرحلة الثالثة وقانون العمل 2025 -->
+          <div class="dashboard-panel" id="leaves-egy-law-info-panel" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(30, 41, 59, 0.6) 100%); margin-bottom: 24px;">
+            <h2 id="leaves-title-egy-law" style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">رصيد ومخصص الإجازات السنوية طبقاً لقانون العمل المصري 2025</h2>
+            <p id="leaves-subtitle-egy-law" style="font-size: 14px; color: var(--text-secondary); font-weight: 500;">
+              21 يوماً أساسي | 30 يوماً لمن تخطى سن الـ 50 أو قضى 10 سنوات بالخدمة | +7 أيام للمناطق النائية ومشاريع المقاولات الصعبة
+            </p>
+          </div>
+
+          <!-- جدول مخصصات وأرصدة الموظفين الشهرية والسنوية الفورية -->
+          <div class="dashboard-panel" style="padding: 16px;">
+            <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
+              <span id="leaves-tbl-lbl-balances">أرصدة إجازات الموظفين المفصلة (السنوية والمرحلة والراحات)</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('leave-balances-table', 'leave_accruals')">تصدير أرصدة الإجازات</button>
+                <button class="btn btn-secondary btn-mini" onclick="openModal('modal-import-excel')" title="استيراد من Excel">
+                  <i data-lucide="upload"></i>
+                  <span>استيراد Excel</span>
+                </button>
+              </div>
+            </h3>
+            
+            <div class="table-responsive">
+              <table class="table-premium" id="leave-balances-table">
+                <thead>
+                  <tr>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف (Staff)</th>
+                    <th>السن</th>
+                    <th>سنوات الخدمة</th>
+                    <th>المستحق السنوي قانوناً</th>
+                    <th>المضاف شهرياً</th>
+                    <th>المستهلك هذا الشهر</th>
+                    <th>المستهلك هذا العام</th>
+                    <th>الرصيد المرحل</th>
+                    <th>الرصيد السنوي الحالي</th>
+                    <th>إجمالي الرصيد المتاح</th>
+                    <th>رصيد الراحات (Comp)</th>
+                    <th>تعديل</th>
+                  </tr>
+                </thead>
+                <tbody id="leave-balances-table-body">
+                  <!-- تعبأ ديناميكياً بالموظفين فقط (تم استبعاد العمال) -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. صفحة المشاريع والرواتب ومراكز التكلفة (Projects & Payroll Cost) -->
+        <section class="tab-page" id="tab-page-projects">
+          
+          <div class="dashboard-panel" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(15, 23, 42, 0.8) 100%); margin-bottom: 24px;">
+            <h2 id="proj-panel-title-lbl" style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">حساب بدلات وتكاليف رواتب مشاريع المقاولات</h2>
+            <p id="proj-panel-subtitle-lbl" style="font-size: 13px; color: var(--text-secondary);">
+              يتم احتساب إجمالي تكلفة رواتب المشروع ديناميكياً بجمع رواتب الموظفين المسكنين (وعمال اليومية المحسوبة شهرياً: يومية * 26).
+            </p>
+          </div>
+
+          <div class="actions-bar">
+            <div class="search-wrapper">
+              <input type="text" class="search-input" id="search-projects" placeholder="ابحث عن مشروع أو مركز تكلفة..." oninput="filterProjects()">
+              <i data-lucide="search"></i>
+            </div>
+            <div class="filters-wrapper">
+              <button class="btn btn-secondary btn-mini" onclick="window.print()" title="طباعة">
+                <i data-lucide="printer"></i>
+                <span>طباعة</span>
+              </button>
+              <button class="btn btn-primary" onclick="openModal('modal-add-project')">
+                <i data-lucide="plus"></i>
+                <span>إضافة مشروع جديد</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="projects-grid" id="projects-list-container" style="margin-bottom: 24px;">
+            <!-- تعبأ ديناميكياً ببطاقات المشاريع -->
+          </div>
+
+          <!-- لوحة تحويل الموظفين من مشروع لآخر المضافة حديثاً -->
+          <div class="dashboard-panel" style="margin-top: 32px; padding: 24px; background: rgba(30, 41, 59, 0.4); border: 1px solid var(--glass-border);">
+            <div class="panel-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px; margin-bottom: 20px;">
+              <h3 class="panel-title" style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="move" style="color: var(--accent-color);"></i>
+                <span>تحويل الموظفين والعمالة من مشروع إلى آخر</span>
+              </h3>
+            </div>
+            
+            <form id="form-transfer-project-emp" onsubmit="event.preventDefault(); submitTransferProjectEmp();">
+              <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label">الموظف / العامل المراد تحويله</label>
+                  <select class="form-control" id="transfer-emp-select" required onchange="onTransferEmpChange()">
+                    <!-- تعبأ ديناميكياً بقائمة الموظفين -->
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">المشروع الحالي للموظف</label>
+                  <input type="text" class="form-control" id="transfer-current-project" readonly style="opacity: 0.7; background: rgba(0,0,0,0.2);" placeholder="سيظهر تلقائياً...">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">المشروع الجديد المراد التحويل إليه</label>
+                  <select class="form-control" id="transfer-target-project" required>
+                    <!-- تعبأ ديناميكياً بقائمة المشاريع -->
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">مذكرة التحويل (ملف مرفق)</label>
+                  <div class="file-upload-wrapper" style="width: 100%;">
+                    <button type="button" class="file-upload-btn" style="width: 100%; justify-content: center; padding: 10px;">
+                      <i data-lucide="upload" style="width: 14px; height: 14px;"></i>
+                      <span>إرفاق مذكرة التحويل</span>
+                    </button>
+                    <input type="file" class="file-upload-input" onchange="simulateTransferFile(this, 'txt-transfer-memo-file')">
+                  </div>
+                  <span id="txt-transfer-memo-file" style="font-size: 11px; color: var(--success); text-align: center; display: block; margin-top: 4px;"></span>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">إخلاء طرف داخلي (مستند معتمد)</label>
+                  <div class="file-upload-wrapper" style="width: 100%;">
+                    <button type="button" class="file-upload-btn" style="width: 100%; justify-content: center; padding: 10px;">
+                      <i data-lucide="file-check" style="width: 14px; height: 14px;"></i>
+                      <span>إرفاق إخلاء الطرف</span>
+                    </button>
+                    <input type="file" class="file-upload-input" onchange="simulateTransferFile(this, 'txt-transfer-clearance-file')">
+                  </div>
+                  <span id="txt-transfer-clearance-file" style="font-size: 11px; color: var(--success); text-align: center; display: block; margin-top: 4px;"></span>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">حقل آخر / ملاحظات التحويل</label>
+                  <input type="text" class="form-control" id="transfer-notes" placeholder="ادخل أي ملاحظات أو أسباب التحويل...">
+                </div>
+              </div>
+              
+              <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="git-pull-request"></i>
+                  <span>تأكيد تحويل الموظف وحفظ السجلات</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6 & 7. صفحة الأداء والحوافز المدمجة (Performance and Rewards) -->
+        <section class="tab-page" id="tab-page-perf-rewards">
+          
+          <!-- أزرار تبديل العرض بين الجزاءات والتقييم -->
+          <div class="sub-tab-bar">
+            <button class="sub-tab-btn active" id="btn-sub-tab-disciplinary" onclick="switchPerformanceSubTab('disciplinary')">
+              <i data-lucide="shield-alert"></i>
+              <span>الجزاءات والمكافآت</span>
+            </button>
+            <button class="sub-tab-btn" id="btn-sub-tab-performance" onclick="switchPerformanceSubTab('performance')">
+              <i data-lucide="trending-up"></i>
+              <span>تقييم الأداء والـ KPIs</span>
+            </button>
+          </div>
+
+          <!-- أ) قسم الجزاءات والمكافآت -->
+          <div class="sub-tab-content active" id="perf-sub-disciplinary">
+            <div class="dashboard-row" style="grid-template-columns: 2fr 1fr;">
+              
+              <!-- جدول الجزاءات والمكافآت -->
+              <div class="dashboard-panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">
+                    <i data-lucide="list" style="color: var(--accent-color)"></i>
+                    سجل العقوبات التأديبية والمكافآت المالية
+                  </h3>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('incidents-table-print', 'incidents')">تصدير Excel</button>
+                    <button class="btn btn-secondary btn-mini" onclick="window.print()">طباعة</button>
+                  </div>
+                </div>
+                
+                <div class="table-responsive">
+                  <table class="table-premium" id="incidents-table-print" style="min-width: 100%;">
+                    <thead>
+                      <tr>
+                        <th>الموظف</th>
+                        <th>الرقم الوظيفي</th>
+                        <th>نوع الإجراء</th>
+                        <th>القيمة / المدة</th>
+                        <th>المبرر والتاريخ</th>
+                        <th>العمليات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="incidents-table-body">
+                      <!-- تعبأ ديناميكياً -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- لوحة إضافة إجراء جديد -->
+              <div class="dashboard-panel">
+                <div class="panel-header">
+                  <h3 class="panel-title">
+                    <i data-lucide="shield-alert" style="color: var(--danger)"></i>
+                    تسجيل إجراء جديد
+                  </h3>
+                </div>
+                
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                  تسجيل خصم مالي، إنذار كتابي، أو مكافأة مالية لأي موظف أو عامل نشط.
+                </p>
+
+                <div class="form-group">
+                  <label class="form-label">الموظف المعني</label>
+                  <select class="form-control" id="incident-emp-select">
+                    <!-- تعبأ ديناميكياً -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">نوع الإجراء</label>
+                  <select class="form-control" id="incident-type-select" onchange="toggleIncidentValLabel()">
+                    <option value="reward">مكافأة تميز (إضافة مالية)</option>
+                    <option value="penalty-warning">إنذار كتابي / لفت نظر</option>
+                    <option value="penalty-deduct">جزاء خصم مالي (أيام)</option>
+                  </select>
+                </div>
+
+                <div class="form-group" id="incident-val-group">
+                  <label class="form-label" id="incident-val-label">قيمة المكافأة (بالجنيه)</label>
+                  <input type="number" class="form-control" id="incident-value" placeholder="مثال: 500">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">السبب / المبرر التفصيلي</label>
+                  <textarea class="form-control" id="incident-reason" placeholder="ادخل تفاصيل وسبب الإجراء التأديبي أو التحفيزي..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="submitIncident()">
+                  <i data-lucide="check"></i>
+                  <span>تسجيل الإجراء واعتماده</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ب) قسم تقييم الأداء والـ KPIs -->
+          <div class="sub-tab-content" id="perf-sub-performance" style="display: none;">
+            <div class="dashboard-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">
+                  <i data-lucide="award" style="color: var(--warning)"></i>
+                  مستويات أداء الموظفين التفصيلية والـ KPIs
+                </h3>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('performance-table-print', 'performance_kpi')">تصدير Excel</button>
+                  <button class="btn btn-secondary btn-mini" onclick="window.print()">طباعة</button>
+                </div>
+              </div>
+              
+              <div class="table-responsive">
+                <table class="table-premium" id="performance-table-print">
+                  <thead>
+                    <tr>
+                      <th>الموظف</th>
+                      <th>الرقم الوظيفي</th>
+                      <th>معدل الأداء الإجمالي</th>
+                      <th>مستوى التقييم</th>
+                      <th>ملخص تفصيلي للـ KPIs (الـ 9 معايير)</th>
+                      <th>العمليات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="performance-table-body">
+                    <!-- تعبأ ديناميكياً -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 8. صفحة الإعدادات الإدارية الكبرى - مركز التحكم الشامل (Admin Control Panel) -->
+        <section class="tab-page" id="tab-page-admin">
+          
+          <!-- أزرار تصفح الإعدادات الفرعية -->
+          <div style="display:flex; gap:12px; margin-bottom:24px; border-bottom:1px solid var(--glass-border); padding-bottom:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-mini" id="btn-sub-cfg-identity" onclick="switchSubConfig('identity')">هوية الموقع وصفحة الدخول</button>
+            <button class="btn btn-secondary btn-mini" id="btn-sub-cfg-headers" onclick="switchSubConfig('headers')">مسميات العناوين والهيدرز</button>
+            <button class="btn btn-secondary btn-mini" id="btn-sub-cfg-structure" onclick="switchSubConfig('structure')">الهيكل والحقول المخصصة</button>
+            <button class="btn btn-secondary btn-mini" id="btn-sub-cfg-users" onclick="switchSubConfig('users')">المسؤولين والمشرفين</button>
+            <button class="btn btn-secondary btn-mini" id="btn-sub-cfg-pages" onclick="switchSubConfig('pages')">التحكم بالواجهات والصفحات</button>
+            <button class="btn btn-secondary btn-mini" id="btn-sub-cfg-org" onclick="switchSubConfig('org')">بيانات ومعلومات المؤسسة</button>
+          </div>
+
+          <!-- أ) إعدادات الشعار وهوية النظام المزدوجة -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-identity">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+              <i data-lucide="palette" style="color:var(--accent-color)"></i>
+              إعدادات الهوية والشعار والاسم للنظام وصفحة الدخول
+            </h3>
+            
+            <div class="identity-split-panel">
+              <!-- اللوحة الأولى: هوية الموقع العامة -->
+              <div class="identity-card">
+                <h4><i data-lucide="globe" style="color:var(--accent-color); margin-left:6px;"></i>هوية الموقع العامة</h4>
+                <div class="form-group">
+                  <label class="form-label">اسم النظام (Brand Name)</label>
+                  <input type="text" class="form-control" id="cfg-brand-name-val" value="NovaHR">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">رفع شعار الشريط الجانبي</label>
+                  <div class="file-upload-wrapper" style="width:100%;">
+                    <button type="button" class="file-upload-btn" style="width:100%; justify-content:center;">
+                      <i data-lucide="image" style="margin-left:8px;"></i>اختر ملف الشعار
+                    </button>
+                    <input type="file" class="file-upload-input" accept="image/*" onchange="uploadSystemLogo(this)">
+                  </div>
+                  <span id="txt-cfg-logo-name" style="font-size:12px; color:var(--success); margin-top:8px; display:block; text-align:center;"></span>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:16px;">
+                  <button class="btn btn-primary btn-mini" onclick="saveSystemIdentitySettings()"><i data-lucide="check"></i>حفظ هوية الموقع</button>
+                  <button class="btn btn-secondary btn-mini" onclick="resetSystemLogo()"><i data-lucide="rotate-ccw"></i>إعادة الافتراضي</button>
+                </div>
+              </div>
+
+              <!-- اللوحة الثانية: هوية صفحة تسجيل الدخول -->
+              <div class="identity-card">
+                <h4><i data-lucide="log-in" style="color:var(--info); margin-left:6px;"></i>هوية صفحة تسجيل الدخول</h4>
+                <div class="form-group">
+                  <label class="form-label">اسم صفحة تسجيل الدخول</label>
+                  <input type="text" class="form-control" id="cfg-login-page-name" value="بوابة شؤون الموظفين NovaHR">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">رفع شعار صفحة تسجيل الدخول</label>
+                  <div class="file-upload-wrapper" style="width:100%;">
+                    <button type="button" class="file-upload-btn" style="width:100%; justify-content:center;">
+                      <i data-lucide="image" style="margin-left:8px;"></i>اختر شعار الدخول
+                    </button>
+                    <input type="file" class="file-upload-input" accept="image/*" onchange="uploadLoginLogo(this)">
+                  </div>
+                  <span id="txt-cfg-login-logo-name" style="font-size:12px; color:var(--success); margin-top:8px; display:block; text-align:center;"></span>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:16px;">
+                  <button class="btn btn-primary btn-mini" onclick="saveLoginIdentitySettings()"><i data-lucide="check"></i>حفظ هوية الدخول</button>
+                  <button class="btn btn-secondary btn-mini" onclick="resetLoginLogo()"><i data-lucide="rotate-ccw"></i>إعادة الافتراضي</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- أ) مسميات العناوين والهيدرز (Headers Management) -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-headers" style="display:none;">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+              <i data-lucide="heading" style="color:var(--accent-color)"></i>
+              إدارة وتعديل مسميات العناوين والهيدرز
+            </h3>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:20px;">تعديل أسماء التبويبات والأعمدة والأزرار في واجهة النظام بالكامل بشكل مرن.</p>
+            
+            <div class="headers-management-grid">
+              <!-- عناوين القائمة الجانبية -->
+              <div class="header-group-card">
+                <h5>عناوين القائمة الجانبية (Sidebar Tabs)</h5>
+                <div class="form-group"><label class="form-label">لوحة التحكم</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-dashboard"></div>
+                <div class="form-group"><label class="form-label">سجل الموظفين</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-employees"></div>
+                <div class="form-group"><label class="form-label">الحضور والانصراف</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-attendance"></div>
+                <div class="form-group"><label class="form-label">طلبات الإجازات</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-leaves"></div>
+                <div class="form-group"><label class="form-label">إعدادات الإجازات</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-leave-settings"></div>
+                <div class="form-group"><label class="form-label">المشاريع ومراكز التكلفة</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-projects"></div>
+                <div class="form-group"><label class="form-label">الأداء والحوافز</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-perf-rewards"></div>
+              </div>
+              
+              <!-- أعمدة جدول الموظفين -->
+              <div class="header-group-card">
+                <h5>أعمدة جدول الموظفين (Table Headers)</h5>
+                <div class="form-group"><label class="form-label">الرقم الوظيفي</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-id"></div>
+                <div class="form-group"><label class="form-label">الموظف / العامل</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-name"></div>
+                <div class="form-group"><label class="form-label">المسمى الوظيفي</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-title"></div>
+                <div class="form-group"><label class="form-label">نوع التوظيف</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-type"></div>
+                <div class="form-group"><label class="form-label">القسم والفروع</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-dept"></div>
+                <div class="form-group"><label class="form-label">قسم المقاولات</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-contracting"></div>
+                <div class="form-group"><label class="form-label">الراتب الأساسي / اليومية</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-salary"></div>
+                <div class="form-group"><label class="form-label">الحالة</label><input type="text" class="form-control custom-hdr-input" id="lbl-cfg-th-status"></div>
+              </div>
+            </div>
+            
+            <!-- عناوين إضافية مخصصة -->
+            <div style="margin-top:20px; background:rgba(255,255,255,0.01); padding:16px; border-radius:12px; border:1px solid var(--glass-border);">
+              <h5 style="font-size:13px; font-weight:700; margin-bottom:12px; color:var(--warning);">إضافة عنوان مخصص جديد</h5>
+              <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <input type="text" class="form-control" id="new-header-key" placeholder="رمز العنوان (مثال: custom-lbl)">
+                <input type="text" class="form-control" id="new-header-value" placeholder="مسمى العنوان (مثال: قسم خاص)">
+                <button class="btn btn-primary btn-mini" onclick="addCustomHeaderEntry()" style="padding:10px;"><i data-lucide="plus"></i></button>
+              </div>
+              <div id="custom-headers-extra-list" class="admin-list-items" style="max-height: 150px; overflow-y: auto;">
+                <!-- القائمة الديناميكية للعناوين المخصصة المضافة -->
+              </div>
+            </div>
+            
+            <div style="display:flex; gap:8px; margin-top:20px;">
+              <button class="btn btn-primary" onclick="saveCustomHeaders()"><i data-lucide="check"></i>حفظ جميع المسميات</button>
+              <button class="btn btn-secondary" onclick="resetCustomHeaders()"><i data-lucide="rotate-ccw"></i>إرجاع الافتراضي</button>
+            </div>
+          </div>
+
+          <!-- ب) إدارة الهيكل التنظيمي والحقول المخصصة -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-structure" style="display:none;">
+            
+            <!-- الحقول المخصصة الديناميكية -->
+            <div class="admin-list-card" style="margin-bottom: 24px; padding:20px;">
+              <h3 style="font-size:15px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+                <i data-lucide="plus-circle" style="color:var(--accent-color)"></i>
+                لوحة إضافة الحقول المخصصة (Dynamic Custom Fields)
+              </h3>
+              <p style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">
+                يمكنك إنشاء حقول بيانات إضافية تظهر تلقائياً في استمارات الموظفين والعمال وحفظها بملفاتهم المهنية.
+              </p>
+              
+              <div style="display:flex; gap:8px; margin-bottom:16px;">
+                <input type="text" class="form-control" id="new-custom-field-label" placeholder="مثال: رقم التأمين الصحي، فئة الدم...">
+                <button class="btn btn-primary" onclick="addNewCustomField()"><i data-lucide="plus"></i><span>إضافة حقل</span></button>
+              </div>
+              
+              <div class="admin-list-items" id="admin-custom-fields-list">
+                <!-- تعبأ ديناميكياً بالحقول المخصصة المضافة -->
+              </div>
+            </div>
+
+            <!-- الأقسام والفروع والمقاولات -->
+            <div class="admin-settings-row">
+              <div class="admin-list-card">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items:center; gap:8px;">
+                  <i data-lucide="network" style="color: var(--accent-color)"></i>
+                  الأقسام الأساسية للشركة
+                </h3>
+                <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                  <input type="text" class="form-control" id="new-admin-dept" placeholder="قسم جديد...">
+                  <button class="btn btn-primary" onclick="addAdminDepartment()" style="padding: 10px;"><i data-lucide="plus"></i></button>
+                </div>
+                <div class="admin-list-items" id="admin-dept-list">
+                  <!-- تعبأ ديناميكياً -->
+                </div>
+              </div>
+
+              <div class="admin-list-card">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items:center; gap:8px;">
+                  <i data-lucide="git-branch" style="color: var(--info)"></i>
+                  الفروع الفرعية للأقسام (حتى 10 فروع)
+                </h3>
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <select class="form-control" id="admin-branch-dept-select" onchange="loadAdminBranchList()">
+                    <!-- خيارات الأقسام ديناميكياً -->
+                  </select>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                  <input type="text" class="form-control" id="new-admin-branch" placeholder="فرع جديد...">
+                  <button class="btn btn-primary" onclick="addAdminBranch()" style="padding: 10px; background:var(--info);"><i data-lucide="plus"></i></button>
+                </div>
+                <div class="admin-list-items" id="admin-branch-list">
+                  <!-- تعبأ ديناميكياً -->
+                </div>
+              </div>
+
+              <div class="admin-list-card">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items:center; gap:8px;">
+                  <i data-lucide="hammer" style="color: var(--warning)"></i>
+                  أقسام وعقود المقاولات
+                </h3>
+                <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                  <input type="text" class="form-control" id="new-admin-contracting" placeholder="قسم مقاولات جديد...">
+                  <button class="btn btn-primary" onclick="addAdminContracting()" style="padding: 10px; background:var(--warning);"><i data-lucide="plus"></i></button>
+                </div>
+                <div class="admin-list-items" id="admin-contracting-list">
+                  <!-- تعبأ ديناميكياً -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ج) إدارة حسابات المسؤولين والمشرفين والصلاحيات -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-users" style="display:none;">
+            <div class="dashboard-row" style="grid-template-columns: 2fr 1fr;">
+              
+              <!-- جدول الحسابات الحالي -->
+              <div class="dashboard-panel">
+                <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">قائمة حسابات المديرين والمشرفين</h3>
+                <div class="table-responsive">
+                  <table class="table-premium" style="min-width:100%;">
+                    <thead>
+                      <tr>
+                        <th>الاسم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الدور الصلاحية</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-users-table-body">
+                      <!-- تعبأ ديناميكياً بجميع المسؤولين والمشرفين -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- لوحة إضافة مستخدم جديد (مسؤول أو مشرف) -->
+              <div class="dashboard-panel" style="padding:16px;">
+                <h3 style="font-size:14px; font-weight:700; margin-bottom:12px;">إضافة حساب مستخدم جديد</h3>
+                
+                <div class="form-group">
+                  <label class="form-label">الاسم بالكامل</label>
+                  <input type="text" class="form-control" id="cfg-user-name" placeholder="أحمد علي...">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">البريد الإلكتروني</label>
+                  <input type="email" class="form-control" id="cfg-user-email" placeholder="user@novahr.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">كلمة المرور</label>
+                  <input type="password" class="form-control" id="cfg-user-pass" placeholder="أدخل كلمة مرور قوية">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">الدور الوظيفي (Role)</label>
+                  <select class="form-control" id="cfg-user-role" onchange="toggleCfgUserRoleFields()">
+                    <option value="Moderator">مشرف مقيد الصلاحيات (Moderator)</option>
+                    <option value="Admin">مسؤول عام كامل الصلاحيات (Admin)</option>
+                  </select>
+                </div>
+                
+                <!-- صلاحيات المشرفين فقط -->
+                <div id="cfg-user-moderator-fields">
+                  <div class="form-group">
+                    <label class="form-label">تحديد الصلاحيات الممنوحة للمشرف:</label>
+                    <div style="display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,0.01); padding:8px; border-radius:6px; font-size:12px;">
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="employees"> سجل الموظفين ومسوغات التعيين</label>
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="attendance"> الحضور والانصراف</label>
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="leaves"> طلبات الإجازات</label>
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="leave-settings"> إعدادات الإجازات والترقية</label>
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="projects"> المشاريع ومراكز التكلفة</label>
+                      <label><input type="checkbox" class="cfg-user-perm-check" value="perf-rewards"> الأداء والحوافز والـ KPIs</label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">تحديد المشاريع المسؤول عنها المشرف:</label>
+                    <div id="cfg-user-projects-selection" style="display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,0.01); padding:8px; border-radius:6px; font-size:12px; max-height:100px; overflow-y:auto;">
+                      <!-- تعبأ ديناميكياً بالمشاريع الفعالة -->
+                    </div>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="addSystemUserAccount()">
+                  <i data-lucide="plus"></i>
+                  <span>إنشاء الحساب فوراً</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- د) التحكم في إعدادات الصفحات والواجهات الرئيسية -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-pages" style="display:none;">
+            <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">تفعيل/تعطيل صفحات وأقسام النظام لجميع المستخدمين</h3>
+            
+            <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:20px;">
+              <div class="admin-list-card" style="padding:16px;">
+                <h4 style="font-size:13px; font-weight:700; margin-bottom:10px; color:var(--info);">التبويبات النشطة (Sidebar Tabs Visibility)</h4>
+                <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="employees" checked> تبويب سجل الموظفين</label>
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="attendance" checked> تبويب الحضور والانصراف</label>
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="leaves" checked> تبويب طلبات الإجازات</label>
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="leave-settings" checked> تبويب إعدادات الإجازات</label>
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="projects" checked> تبويب المشاريع ومراكز التكلفة</label>
+                  <label><input type="checkbox" class="cfg-tab-visibility" value="perf-rewards" checked> تبويب الأداء والحوافز</label>
+                </div>
+              </div>
+              
+              <div class="admin-list-card" style="padding:16px;">
+                <h4 style="font-size:13px; font-weight:700; margin-bottom:10px; color:var(--warning);">إحصائيات لوحة التحكم الرئيسية (Dashboard Metrics Cards)</h4>
+                <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                  <label><input type="checkbox" class="cfg-metric-visibility" value="resignations" checked> كارت إجمالي الاستقالات</label>
+                  <label><input type="checkbox" class="cfg-metric-visibility" value="attendance" checked> كارت حضور اليوم</label>
+                  <label><input type="checkbox" class="cfg-metric-visibility" value="leaves" checked> كارت إجازات معلقة</label>
+                  <label><input type="checkbox" class="cfg-metric-visibility" value="kpi" checked> كارت متوسط أداء العمل (KPIs)</label>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top:20px;" onclick="saveUIConfigurations()"><i data-lucide="check"></i>حفظ وتطبيق إعدادات الواجهة</button>
+          </div>
+
+          <!-- هـ) بيانات ومعلومات المؤسسة وعلاقات القوانين -->
+          <div class="dashboard-panel sub-config-section" id="sub-config-org" style="display:none;">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:16px; color:var(--success)">إدارة بيانات المؤسسة ومعلومات الترخيص وقانون العمل</h3>
+            
+            <form id="form-org-settings" onsubmit="event.preventDefault(); saveOrgSettings();">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">اسم المنشأة / الشركة</label>
+                  <input type="text" class="form-control" id="org-name" placeholder="اسم الشركة الرسمي">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">العنوان الرئيسي للمقر</label>
+                  <input type="text" class="form-control" id="org-address" placeholder="القاهرة، مصر...">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">السجل التجاري / الرقم الضريبي</label>
+                  <input type="text" class="form-control" id="org-tax-id" placeholder="123-456-789">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">اسم المدير العام المسؤول</label>
+                  <input type="text" class="form-control" id="org-manager-name" placeholder="المدير العام">
+                </div>
+                
+                <div class="form-group full-width" style="margin-top:12px; background:rgba(139,92,246,0.05); padding:16px; border-radius:12px; border: 1px solid rgba(139,92,246,0.2);">
+                  <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                    <input type="checkbox" id="org-egy-law-active" checked style="width:18px; height:18px;">
+                    <span style="font-size:13px; font-weight:700; color:var(--text-primary);">تفعيل احتساب مخصصات الإجازات والترحيل التراكمي السنوي طبقاً لقانون العمل المصري الجديد 2025</span>
+                  </label>
+                  <p style="font-size:12px; color:var(--text-secondary); margin-right:28px; margin-top:6px;">
+                    في حال إلغاء تفعيل هذا الخيار، سيقوم النظام بحساب الإجازات وفقاً للمخصصات السنوية المباشرة المدخلة في ملف كل موظف دون ترحيل تراكمي أو شروط السن ومدة الخدمة.
+                  </p>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-success" style="margin-top:16px;"><i data-lucide="check"></i>حفظ وتطبيق بيانات المؤسسة</button>
+            </form>
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- ==================== النوافذ المنبثقة المحدثة (MODALS) ==================== -->
+
+  <!-- 1. نافذة تعيين موظف جديد المحدثة (الرقم الوظيفي المخصص ومرفقات مسوغات التعيين والحقول المخصصة) -->
+  <div class="modal-overlay" id="modal-add-employee">
+    <div class="modal-box" style="max-width: 750px;">
+      <div class="modal-header">
+        <h2>تعيين موظف / عامل جديد وتتبع مسوغات التعيين</h2>
+        <button class="modal-close" onclick="closeModal('modal-add-employee')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-employee" onsubmit="event.preventDefault(); submitAddEmployee();">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">الرقم الوظيفي (اتركه فارغاً للتوليد التلقائي)</label>
+              <input type="text" class="form-control" id="emp-id-custom" placeholder="مثال: EMP105">
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع التوظيف</label>
+              <select class="form-control" id="emp-type" onchange="toggleFormDocsFields('add')">
+                <option value="Staff">موظف (Staff)</option>
+                <option value="Labor">عامل (Labor)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الاسم بالكامل</label>
+              <input type="text" class="form-control" id="emp-name" required placeholder="أحمد محمد...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">المسمى الوظيفي</label>
+              <input type="text" class="form-control" id="emp-title" required placeholder="مهندس موقع، عامل بناء...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">القسم الرئيسي</label>
+              <select class="form-control" id="emp-department" required onchange="onEmpDeptChange('add')">
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الفرع الفرعي</label>
+              <select class="form-control" id="emp-branch" required>
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">قسم المقاولات</label>
+              <select class="form-control" id="emp-contracting" required>
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المشروع المراد تحميله عليه</label>
+              <select class="form-control" id="emp-project-assign">
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع الأجر</label>
+              <select class="form-control" id="emp-salary-type" onchange="toggleSalaryTypeInput('add')">
+                <option value="monthly">راتب شهري أساسي</option>
+                <option value="daily">أجر يومية (يومي)</option>
+              </select>
+            </div>
+            <div class="form-group" id="emp-salary-group">
+              <label class="form-label" id="emp-salary-label">الراتب الشهري الأساسي</label>
+              <input type="number" class="form-control" id="emp-salary" value="6000" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">بدل مواصلات خاص (شهري)</label>
+              <input type="number" class="form-control" id="emp-transport-allowance" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">تاريخ التعيين الفعلي</label>
+              <input type="date" class="form-control" id="emp-hire-date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">السن (عمر الموظف)</label>
+              <input type="number" class="form-control" id="emp-age" min="18" max="70" required value="25">
+            </div>
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني / هاتف</label>
+              <input type="email" class="form-control" id="emp-email" required placeholder="name@company.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">رصيد الإجازات السنوية المستحق (مبدئي)</label>
+              <input type="number" class="form-control" id="emp-leaves" value="21" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الرصيد المرحل من سنوات سابقة</label>
+              <input type="number" class="form-control" id="emp-carried-over" value="0">
+            </div>
+            
+            <!-- الحقول المخصصة الإضافية التي تنشأ ديناميكياً من الإعدادات -->
+            <div class="form-grid full-width" id="add-emp-custom-fields-container" style="grid-column: span 2;">
+              <!-- تعبأ بـ JavaScript -->
+            </div>
+          </div>
+
+          <!-- مسوغات التعيين بالتاريخ والمرفقات الفعالة -->
+          <h3 style="font-size:15px; font-weight:700; margin: 24px 0 12px 0; border-bottom:1px solid var(--glass-border); padding-bottom:8px; color:var(--accent-color)">مسوغات التعيين ومرفقاتها الصالحة</h3>
+          
+          <div id="add-emp-docs-container">
+            <!-- يملأ ديناميكياً بالـ JS حسب الاختيار (موظف / عامل) مع أزرار الرفع الفعالة -->
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top:24px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-employee')">إلغاء</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-employee-save">حفظ وتعيين موظف</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. نافذة تعديل بيانات الموظف المحدثة -->
+  <div class="modal-overlay" id="modal-edit-employee">
+    <div class="modal-box" style="max-width: 750px;">
+      <div class="modal-header">
+        <h2>تعديل بيانات الموظف والعمالة ومسوغات التعيين</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-employee')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit-employee" onsubmit="event.preventDefault(); submitEditEmployee();">
+          <input type="hidden" id="edit-emp-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">نوع التوظيف</label>
+              <select class="form-control" id="edit-emp-type" disabled>
+                <option value="Staff">موظف (Staff)</option>
+                <option value="Labor">عامل (Labor)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الاسم بالكامل</label>
+              <input type="text" class="form-control" id="edit-emp-name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المسمى الوظيفي</label>
+              <input type="text" class="form-control" id="edit-emp-title" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">القسم الرئيسي</label>
+              <select class="form-control" id="edit-emp-department" required onchange="onEmpDeptChange('edit')">
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الفرع الفرعي</label>
+              <select class="form-control" id="edit-emp-branch" required>
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">قسم المقاولات</label>
+              <select class="form-control" id="edit-emp-contracting" required>
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المشروع المراد تحميله عليه</label>
+              <select class="form-control" id="edit-emp-project-assign">
+                <!-- تعبأ ديناميكياً -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع الأجر</label>
+              <select class="form-control" id="edit-emp-salary-type" onchange="toggleSalaryTypeInput('edit')">
+                <option value="monthly">راتب شهري أساسي</option>
+                <option value="daily">أجر يومية (يومي)</option>
+              </select>
+            </div>
+            <div class="form-group" id="edit-emp-salary-group">
+              <label class="form-label" id="edit-emp-salary-label">الراتب الأساسي</label>
+              <input type="number" class="form-control" id="edit-emp-salary" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">بدل مواصلات خاص (شهري)</label>
+              <input type="number" class="form-control" id="edit-emp-transport-allowance">
+            </div>
+            <div class="form-group">
+              <label class="form-label">حالة التوظيف</label>
+              <select class="form-control" id="edit-emp-status" required>
+                <option value="Active">نشط (Active)</option>
+                <option value="Onboarding">تهيئة (Onboarding)</option>
+                <option value="Suspended">موقوف مؤقتاً (Suspended)</option>
+                <option value="Terminated">مستقيل/منتهي الخدمة (Terminated)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">السن (العمر)</label>
+              <input type="number" class="form-control" id="edit-emp-age" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input type="email" class="form-control" id="edit-emp-email" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الهاتف المحمول</label>
+              <input type="tel" class="form-control" id="edit-emp-phone" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">رصيد الإجازات السنوية الحالي</label>
+              <input type="number" class="form-control" id="edit-emp-leaves" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الرصيد المرحل من سنوات سابقة</label>
+              <input type="number" class="form-control" id="edit-emp-carried-over" required>
+            </div>
+            
+            <!-- الحقول المخصصة الإضافية للتعديل -->
+            <div class="form-grid full-width" id="edit-emp-custom-fields-container" style="grid-column: span 2;">
+              <!-- تعبأ بـ JavaScript -->
+            </div>
+          </div>
+
+          <!-- مسوغات التعيين للتعديل -->
+          <h3 style="font-size:15px; font-weight:700; margin: 24px 0 12px 0; border-bottom:1px solid var(--glass-border); padding-bottom:8px; color:var(--accent-color)">مسوغات التعيين ومواعيد التجديد</h3>
+          
+          <div id="edit-emp-docs-container">
+            <!-- تعبأ ديناميكياً بالـ JS -->
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top:24px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-employee')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">تحديث الموظف ومسوغاته</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. نافذة تقديم طلب إجازة المحدثة -->
+  <div class="modal-overlay" id="modal-add-leave">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>تقديم طلب إجازة / غياب للموظفين والعمالة</h2>
+        <button class="modal-close" onclick="closeModal('modal-add-leave')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-leave" onsubmit="event.preventDefault(); submitAddLeave();">
+          <div class="form-group">
+            <label class="form-label">اختر الموظف مقدم الطلب</label>
+            <select class="form-control" id="leave-emp-select" required>
+              <!-- تعبأ ديناميكياً -->
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">نوع الإجازة / الغياب</label>
+              <select class="form-control" id="leave-type" required>
+                <option value="annual">إجازة اعتيادية سنوية</option>
+                <option value="comp">إجازة بدل راحة (راحات)</option>
+                <option value="publicHoliday">إجازة بدل إجازة رسمية</option>
+                <option value="unpaid">إجازة بدون راتب</option>
+                <option value="excused">غياب بإذن مسبق</option>
+                <option value="unexcused">غياب بدون إذن (منقطع)</option>
+                <option value="sick">إجازة مرضية مبررة</option>
+                <option value="emergency">إجازة طارئة / عارضة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">عدد الأيام المطلوبة</label>
+              <input type="number" class="form-control" id="leave-days" min="1" required placeholder="مثال: 3">
+            </div>
+            <div class="form-group">
+              <label class="form-label">تاريخ بدء الإجازة</label>
+              <input type="date" class="form-control" id="leave-start" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">تاريخ انتهاء الإجازة</label>
+              <input type="date" class="form-control" id="leave-end" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">السبب / الملاحظات المبررة</label>
+            <textarea class="form-control" id="leave-reason" placeholder="ادخل سبباً تفصيلياً للإجازة..."></textarea>
+          </div>
+          
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-leave')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">تقديم طلب الإجازة</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. نافذة تعديل أرصدة ومخصص الإجازات يدوياً للموظف (Leave Balances Manual Edit) -->
+  <div class="modal-overlay" id="modal-edit-leave-balances">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>تعديل رصيد ومخصص إجازات الموظف يدوياً</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-leave-balances')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-leave-emp-id">
+        <h3 id="edit-leave-emp-name-lbl" style="font-size:16px; font-weight:700; color:var(--accent-color); margin-bottom:16px;">الموظف</h3>
+        
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group">
+            <label class="form-label">الرصيد السنوي الحالي</label>
+            <input type="number" class="form-control" id="edit-leave-annual-val">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الرصيد المرحل الحالي</label>
+            <input type="number" class="form-control" id="edit-leave-carried-val">
+          </div>
+          <div class="form-group">
+            <label class="form-label">المضاف شهرياً (المخصص)</label>
+            <input type="number" step="0.01" class="form-control" id="edit-leave-accrued-val">
+          </div>
+          <div class="form-group">
+            <label class="form-label">المستهلك خلال السنة</label>
+            <input type="number" class="form-control" id="edit-leave-year-consumed-val">
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label class="form-label">رصيد الراحات وبدل الراحة (Comp)</label>
+            <input type="number" class="form-control" id="edit-leave-comp-val">
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:16px 0 0 0; border:none; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-leave-balances')">إلغاء</button>
+          <button class="btn btn-primary" onclick="submitEditLeaveBalances()">حفظ وتحديث الأرصدة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. نافذة إضافة مشروع جديد وربط مركز التكلفة والبدل المئوي ومواعيد العمل الفعلية والمذكرات المعتمدة -->
+  <div class="modal-overlay" id="modal-add-project">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>إضافة مشروع جديد وتحديد البدلات والمراكز المالية والمواعيد</h2>
+        <button class="modal-close" onclick="closeModal('modal-add-project')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-project" onsubmit="event.preventDefault(); submitAddProject();">
+          <div class="form-group">
+            <label class="form-label">اسم المشروع بالكامل</label>
+            <input type="text" class="form-control" id="proj-name" required placeholder="مثال: مشروع رصف طرق التجمع...">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">رمز مركز التكلفة المالي (Cost Center)</label>
+              <input type="text" class="form-control" id="proj-cost-center" required placeholder="مثال: CC-404-ENG">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الـ Allowances (نسبة البدلات للمشروع %)</label>
+              <input type="number" class="form-control" id="proj-allowance" required value="10" placeholder="مثال: 10%">
+            </div>
+            
+            <!-- حقول مواعيد العمل المخصصة للمشروع (أيام الأسبوع) -->
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label">جدول مواعيد أيام الأسبوع للمشروع</label>
+              <div class="table-responsive">
+                <table class="weekly-schedule-table" id="proj-weekly-schedule" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>اليوم</th>
+                      <th>موعد الحضور</th>
+                      <th>موعد الانصراف</th>
+                      <th>ملاحظات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-day="saturday">
+                      <td>السبت</td>
+                      <td><input type="time" id="ws-sat-in" value="08:00"></td>
+                      <td><input type="time" id="ws-sat-out" value="17:00"></td>
+                      <td><input type="text" id="ws-sat-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="sunday">
+                      <td>الأحد</td>
+                      <td><input type="time" id="ws-sun-in" value="08:00"></td>
+                      <td><input type="time" id="ws-sun-out" value="17:00"></td>
+                      <td><input type="text" id="ws-sun-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="monday">
+                      <td>الاثنين</td>
+                      <td><input type="time" id="ws-mon-in" value="08:00"></td>
+                      <td><input type="time" id="ws-mon-out" value="17:00"></td>
+                      <td><input type="text" id="ws-mon-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="tuesday">
+                      <td>الثلاثاء</td>
+                      <td><input type="time" id="ws-tue-in" value="08:00"></td>
+                      <td><input type="time" id="ws-tue-out" value="17:00"></td>
+                      <td><input type="text" id="ws-tue-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="wednesday">
+                      <td>الأربعاء</td>
+                      <td><input type="time" id="ws-wed-in" value="08:00"></td>
+                      <td><input type="time" id="ws-wed-out" value="17:00"></td>
+                      <td><input type="text" id="ws-wed-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="thursday">
+                      <td>الخميس</td>
+                      <td><input type="time" id="ws-thu-in" value="08:00"></td>
+                      <td><input type="time" id="ws-thu-out" value="14:00"></td>
+                      <td><input type="text" id="ws-thu-note" value="نصف يوم"></td>
+                    </tr>
+                    <tr data-day="friday">
+                      <td>الجمعة</td>
+                      <td><input type="time" id="ws-fri-in" value=""></td>
+                      <td><input type="time" id="ws-fri-out" value=""></td>
+                      <td><input type="text" id="ws-fri-note" value="إجازة أسبوعية"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">وصف ونطاق عمل المشروع</label>
+            <textarea class="form-control" id="proj-desc" placeholder="ادخل نطاق وتفاصيل العمل للمشروع..."></textarea>
+          </div>
+
+          <!-- إرفاق مذكرة المواعيد الفعلية المعتمدة -->
+          <div class="form-group" style="background:rgba(255,255,255,0.01); border: 1px dashed var(--glass-border); padding:16px; border-radius:12px;">
+            <label class="form-label">إرفاق مستند مذكرة المواعيد الفعلية المعتمدة للمشروع</label>
+            <div class="file-upload-wrapper" style="width:100%;">
+              <button type="button" class="file-upload-btn" style="width:100%; justify-content:center;">
+                <i data-lucide="upload" style="margin-left:8px;"></i>
+                <span>رفع مذكرة المواعيد المعتمدة للمشروع</span>
+              </button>
+              <input type="file" class="file-upload-input" id="proj-memo-file" onchange="simulateProjectMemoUpload(this)">
+            </div>
+            <span id="txt-proj-memo-file-name" style="font-size:12px; color:var(--success); margin-top:8px; display:block; text-align:center;"></span>
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-project')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ وتنشيط المشروع</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات المشروع وتحديث المواعيد والبدلات المضافة حديثاً -->
+  <div class="modal-overlay" id="modal-edit-project">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>تعديل بيانات المشروع والبدلات والمواعيد</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-project')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit-project" onsubmit="event.preventDefault(); submitEditProject();">
+          <input type="hidden" id="edit-proj-id">
+          
+          <div class="form-group">
+            <label class="form-label">اسم المشروع بالكامل</label>
+            <input type="text" class="form-control" id="edit-proj-name" required placeholder="مثال: مشروع رصف طرق التجمع...">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">رمز مركز التكلفة المالي (Cost Center)</label>
+              <input type="text" class="form-control" id="edit-proj-cost-center" required placeholder="مثال: CC-404-ENG">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الـ Allowances (نسبة البدلات للمشروع %)</label>
+              <input type="number" class="form-control" id="edit-proj-allowance" required value="10" placeholder="مثال: 10%">
+            </div>
+            
+            <!-- حقول مواعيد العمل المخصصة للمشروع (أيام الأسبوع) -->
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label">جدول مواعيد أيام الأسبوع للمشروع</label>
+              <div class="table-responsive">
+                <table class="weekly-schedule-table" id="edit-proj-weekly-schedule" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>اليوم</th>
+                      <th>موعد الحضور</th>
+                      <th>موعد الانصراف</th>
+                      <th>ملاحظات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-day="saturday">
+                      <td>السبت</td>
+                      <td><input type="time" id="edit-ws-sat-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-sat-out" value="17:00"></td>
+                      <td><input type="text" id="edit-ws-sat-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="sunday">
+                      <td>الأحد</td>
+                      <td><input type="time" id="edit-ws-sun-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-sun-out" value="17:00"></td>
+                      <td><input type="text" id="edit-ws-sun-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="monday">
+                      <td>الاثنين</td>
+                      <td><input type="time" id="edit-ws-mon-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-mon-out" value="17:00"></td>
+                      <td><input type="text" id="edit-ws-mon-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="tuesday">
+                      <td>الثلاثاء</td>
+                      <td><input type="time" id="edit-ws-tue-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-tue-out" value="17:00"></td>
+                      <td><input type="text" id="edit-ws-tue-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="wednesday">
+                      <td>الأربعاء</td>
+                      <td><input type="time" id="edit-ws-wed-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-wed-out" value="17:00"></td>
+                      <td><input type="text" id="edit-ws-wed-note" placeholder="ملاحظة..."></td>
+                    </tr>
+                    <tr data-day="thursday">
+                      <td>الخميس</td>
+                      <td><input type="time" id="edit-ws-thu-in" value="08:00"></td>
+                      <td><input type="time" id="edit-ws-thu-out" value="14:00"></td>
+                      <td><input type="text" id="edit-ws-thu-note" value="نصف يوم"></td>
+                    </tr>
+                    <tr data-day="friday">
+                      <td>الجمعة</td>
+                      <td><input type="time" id="edit-ws-fri-in" value=""></td>
+                      <td><input type="time" id="edit-ws-fri-out" value=""></td>
+                      <td><input type="text" id="edit-ws-fri-note" value="إجازة أسبوعية"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">وصف ونطاق عمل المشروع</label>
+            <textarea class="form-control" id="edit-proj-desc" placeholder="ادخل نطاق وتفاصيل العمل للمشروع..."></textarea>
+          </div>
+
+          <!-- إرفاق مذكرة المواعيد الفعلية المعتمدة -->
+          <div class="form-group" style="background:rgba(255,255,255,0.01); border: 1px dashed var(--glass-border); padding:16px; border-radius:12px;">
+            <label class="form-label">إرفاق مستند مذكرة المواعيد الفعلية المعتمدة للمشروع</label>
+            <div class="file-upload-wrapper" style="width:100%;">
+              <button type="button" class="file-upload-btn" style="width:100%; justify-content:center;">
+                <i data-lucide="upload" style="margin-left:8px;"></i>
+                <span>رفع مذكرة المواعيد المعتمدة للمشروع</span>
+              </button>
+              <input type="file" class="file-upload-input" id="edit-proj-memo-file" onchange="simulateEditProjectMemoUpload(this)">
+            </div>
+            <span id="edit-txt-proj-memo-file-name" style="font-size:12px; color:var(--success); margin-top:8px; display:block; text-align:center;"></span>
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-project')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ وتعديل بيانات المشروع</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. نافذة تسكين الموظف وتقديم مرفقات البدل/المواصلات الخاصة بالذهاب والعودة والسركي -->
+  <div class="modal-overlay" id="modal-assign-project-emp">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>تسكين الموظف وإرفاق مستندات بدلات المواصلات</h2>
+        <button class="modal-close" onclick="closeModal('modal-assign-project-emp')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="assign-proj-id">
+        
+        <!-- اسم المشروع الحالي -->
+        <div class="form-group">
+          <label class="form-label">المشروع الحالي المراد التسكين عليه</label>
+          <input type="text" class="form-control" id="assign-proj-name-display" readonly style="opacity: 0.7; background: rgba(0,0,0,0.2);">
+        </div>
+        
+        <!-- حقل البحث الذكي -->
+        <div class="form-group" style="position: relative; margin-bottom: 16px;">
+          <label class="form-label">البحث الذكي عن الموظف (الاسم أو الرقم الوظيفي)</label>
+          <input type="text" class="form-control" id="assign-emp-search" placeholder="ابحث بكتابة الاسم أو الرقم الوظيفي..." oninput="doSmartAssignSearch()">
+          <!-- قائمة النتائج المطابقة الديناميكية -->
+          <div id="assign-emp-matches-list" style="display: none; position: absolute; top: 100%; right: 0; left: 0; background: #1e293b; border: 1px solid var(--glass-border); border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 10; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+            <!-- تعبأ ديناميكياً -->
+          </div>
+        </div>
+        
+        <!-- مخفي لحفظ المعرف المختار -->
+        <input type="hidden" id="assign-emp-id">
+
+        <!-- لوحة معاينة تفاصيل الموظف المختار للتأكيد -->
+        <div id="assign-emp-details-preview" style="display: none; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+          <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--success);"><i data-lucide="check-circle" style="width: 14px; height: 14px; vertical-align: middle; margin-left: 4px;"></i>تم اختيار الموظف بنجاح:</h4>
+          <div style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; color: var(--text-secondary);">
+            <div><strong>الاسم:</strong> <span id="preview-assign-name"></span></div>
+            <div><strong>الرقم الوظيفي:</strong> <span id="preview-assign-id" style="color: var(--accent-color); font-weight: 700;"></span></div>
+            <div><strong>المسمى الوظيفي:</strong> <span id="preview-assign-title"></span></div>
+            <div><strong>القسم:</strong> <span id="preview-assign-dept"></span></div>
+          </div>
+        </div>
+
+        <h3 style="font-size:14px; font-weight:700; margin: 20px 0 12px 0; color: var(--accent-color); border-bottom: 1px solid var(--glass-border); padding-bottom:6px;">مرفقات استحقاق بدل الانتقالات الخاص بالمشروع</h3>
+        
+        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:16px;">لإثبات تاريخ الذهاب والعودة وتفعيل بدل المواصلات الخاصة يرجى محاكاة إرفاق الأوراق المطلوبة:</p>
+        
+        <div class="form-group" style="display:flex; flex-direction:column; gap:12px;">
+          
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-tertiary); padding:8px 12px; border-radius:8px;">
+            <span style="font-size:13px;"><i data-lucide="ticket" style="width:14px;height:14px;vertical-align:middle;margin-left:6px;color:var(--info)"></i>تذكرة السفر الفعلية (ذهاب/عودة)</span>
+            <div class="file-upload-wrapper">
+              <button type="button" class="file-upload-btn"><i data-lucide="upload" style="width:12px;height:12px;"></i>إرفاق</button>
+              <input type="file" class="file-upload-input" onchange="simulateFileUpload(this, 'txt-ticket-file')">
+            </div>
+            <span id="txt-ticket-file" style="font-size:11px; color:var(--success);"></span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-tertiary); padding:8px 12px; border-radius:8px;">
+            <span style="font-size:13px;"><i data-lucide="file-spreadsheet" style="width:14px;height:14px;vertical-align:middle;margin-left:6px;color:var(--warning)"></i>صورة من السركي الخاص بالموظف</span>
+            <div class="file-upload-wrapper">
+              <button type="button" class="file-upload-btn"><i data-lucide="upload" style="width:12px;height:12px;"></i>إرفاق</button>
+              <input type="file" class="file-upload-input" onchange="simulateFileUpload(this, 'txt-serki-file')">
+            </div>
+            <span id="txt-serki-file" style="font-size:11px; color:var(--success);"></span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-tertiary); padding:8px 12px; border-radius:8px;">
+            <span style="font-size:13px;"><i data-lucide="check-square" style="width:14px;height:14px;vertical-align:middle;margin-left:6px;color:var(--success)"></i>طلب الإجازة/البدل المعتمد رسمياً</span>
+            <div class="file-upload-wrapper">
+              <button type="button" class="file-upload-btn"><i data-lucide="upload" style="width:12px;height:12px;"></i>إرفاق</button>
+              <input type="file" class="file-upload-input" onchange="simulateFileUpload(this, 'txt-leave-file')">
+            </div>
+            <span id="txt-leave-file" style="font-size:11px; color:var(--success);"></span>
+          </div>
+
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="submitAssignProjectEmp()">
+          <span>تسكين الموظف واعتماد المرفقات</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. نافذة تقييم الأداء والـ KPIs الـ 9 معايير -->
+  <div class="modal-overlay" id="modal-eval-performance">
+    <div class="modal-box" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2>تقييم ومراجعة أداء الموظف والـ KPIs</h2>
+        <button class="modal-close" onclick="closeModal('modal-eval-performance')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-eval-performance" onsubmit="event.preventDefault(); submitEvaluation();">
+          <input type="hidden" id="eval-emp-id">
+          <h3 id="eval-emp-name-label" style="font-size: 16px; font-weight: bold; margin-bottom: 16px; color: var(--accent-color);">اسم الموظف</h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">جودة مخرجات العمل (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-quality" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الإنتاجية والإنجاز (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-productivity" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">التعاون والعمل الجماعي (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-cooperation" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">اللتزام بمواعيد العمل والحضور (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-punctuality" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">حل المشكلات والتفكير الإبداعي (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-problem-solving" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">مهارات الاتصال والتواصل (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-communication" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">إنجاز المهام المسندة (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-task-completion" min="0" max="100" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الالتزام بمعايير الجودة والسلامة (0 - 100)</label>
+              <input type="number" class="form-control" id="eval-safety" min="0" max="100" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">المقيّم المسؤول</label>
+            <input type="text" class="form-control" id="eval-reviewer" required value="إدارة شؤون الموظفين">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ملاحظات التقييم والتوجيهات</label>
+            <textarea class="form-control" id="eval-notes" placeholder="ادخل ملخص تقييم الأداء وتوصيات التطوير..."></textarea>
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-eval-performance')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ واعتماد التقييم</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. نافذة عرض ملف الموظف التفصيلي المحدثة (زر الحذف نهائياً للمسؤول) -->
+  <div class="modal-overlay" id="modal-view-profile">
+    <div class="modal-box" style="max-width: 850px;">
+      <div class="modal-header">
+        <h2>الملف المهني والمالي الشامل للموظف/العامل</h2>
+        <button class="modal-close" onclick="closeModal('modal-view-profile')">&times;</button>
+      </div>
+      <div class="modal-body" id="profile-viewer-content">
+        <!-- تولد ديناميكياً -->
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+        <!-- صلاحية حذف الموظف للمسؤول فقط -->
+        <button class="btn btn-success" id="btn-delete-emp-permanent" style="background:var(--danger); display:none;" onclick="deleteEmployeePermanently()"><i data-lucide="trash-2"></i>حذف بيانات الموظف نهائياً</button>
+        <button class="btn btn-secondary" onclick="closeModal('modal-view-profile')">إغلاق الملف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. نافذة تعديل كلمة مرور الحساب -->
+  <div class="modal-overlay" id="modal-change-password">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>تعديل كلمة مرور الحساب الحالي</h2>
+        <button class="modal-close" onclick="closeModal('modal-change-password')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">كلمة المرور الحالية</label>
+          <input type="password" class="form-control" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور الجديدة</label>
+          <input type="password" class="form-control" id="admin-new-pass" placeholder="أدخل كلمة المرور الجديدة">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 12px;" onclick="submitChangePassword()">
+          <span>تحديث كلمة المرور</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. نافذة الملف الشخصي للمسؤول أو المشرف (عنصر تفاعلي بالهيدر) -->
+  <div class="modal-overlay" id="modal-user-profile">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h2>الملف الشخصي للمستخدم الحالي</h2>
+        <button class="modal-close" onclick="closeModal('modal-user-profile')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-user-profile" onsubmit="event.preventDefault(); submitUpdateUserProfile();">
+          <div class="form-group">
+            <label class="form-label">الاسم بالكامل</label>
+            <input type="text" class="form-control" id="profile-name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني (تسجيل الدخول)</label>
+            <input type="email" class="form-control" id="profile-email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">كلمة المرور</label>
+            <input type="password" class="form-control" id="profile-pass" placeholder="تغيير كلمة المرور أو اتركها كما هي">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الدور الوظيفي بالشركة</label>
+            <input type="text" class="form-control" id="profile-role" disabled>
+          </div>
+
+          <div class="modal-footer" style="padding:16px 0 0 0; border:none; margin-top:16px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-user-profile')">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ وتعديل البيانات</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. نافذة إدارة وتحديث صلاحيات المشرفين والمشاريع المسموحة لهم بشكل منفصل -->
+  <div class="modal-overlay" id="modal-edit-user-perms">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>إدارة الصلاحيات والمشاريع للمشرف</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-user-perms')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-perms-user-id">
+        <h3 id="edit-perms-user-name-lbl" style="font-size:16px; font-weight:700; color:var(--accent-color); margin-bottom:16px;">المشرف</h3>
+        
+        <div class="form-group">
+          <label class="form-label">تحديد الصلاحيات الممنوحة:</label>
+          <div style="display:flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.01); padding:10px; border-radius:8px; font-size:13px;" id="edit-perms-checkboxes-container">
+            <!-- تعبأ ديناميكياً -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">تحديد المشاريع المسؤول عنها:</label>
+          <div style="display:flex; flex-direction:column; gap:8px; background:rgba(255,255,255,0.01); padding:10px; border-radius:8px; font-size:13px; max-height:120px; overflow-y:auto;" id="edit-perms-projects-container">
+            <!-- تعبأ ديناميكياً -->
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:16px 0 0 0; border:none; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-user-perms')">إلغاء</button>
+          <button class="btn btn-primary" onclick="submitEditUserPermissions()"><i data-lucide="check"></i>تحديث الصلاحيات والمشاريع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. نافذة تسجيل الحضور السريع -->
+  <div class="modal-overlay" id="modal-quick-attendance">
+    <div class="modal-box" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2>تسجيل الحضور / الانصراف السريع اليوم</h2>
+        <button class="modal-close" onclick="closeModal('modal-quick-attendance')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">الموظف المراد تسجيله</label>
+          <select class="form-control" id="quick-attend-emp-select">
+            <!-- يعبأ ديناميكياً -->
+          </select>
+        </div>
+        
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button class="btn btn-success" style="flex: 1; justify-content: center; padding: 14px;" onclick="quickCheckIn()">
+            <i data-lucide="log-in"></i>
+            <span>تسجيل حضور</span>
+          </button>
+          <button class="btn btn-primary" style="flex: 1; justify-content: center; padding: 14px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="quickCheckOut()">
+            <i data-lucide="log-out"></i>
+            <span>تسجيل انصراف</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. نافذة استيراد أرصدة إجازات الموظفين من ملف Excel (CSV) -->
+  <div class="modal-overlay" id="modal-import-excel">
+    <div class="modal-box" style="max-width: 650px;">
+      <div class="modal-header">
+        <h2>استيراد أرصدة الإجازات من ملف Excel (CSV)</h2>
+        <button class="modal-close" onclick="closeModal('modal-import-excel')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          خطوات العمل: قم بتصدير شيت الأرصدة أولاً لتعديل القيم المرجوة، ثم أعد رفع الملف بصيغة CSV هنا. سيقوم النظام بمطابقة الأرقام الوظيفية وعرض التحديثات المقترحة للمراجعة قبل التخزين النهائي.
+        </p>
+        <div class="form-group">
+          <label class="form-label">اختر ملف CSV للمراجعة والرفع</label>
+          <div class="file-upload-wrapper" style="width:100%;">
+            <button type="button" class="file-upload-btn" style="width: 100%; justify-content: center;">
+              <i data-lucide="file-spreadsheet" style="margin-left:8px;"></i>
+              <span>اختر ملف CSV للتطبيق</span>
+            </button>
+            <input type="file" class="file-upload-input" id="import-csv-file" accept=".csv" onchange="previewImportCSV(this)">
+          </div>
+        </div>
+        
+        <div id="import-preview-container" style="display: none; margin-top: 20px;">
+          <h4 style="font-size: 13px; font-weight: 700; color: var(--success); margin-bottom: 8px;">مراجعة السجلات المقترحة للتطبيق:</h4>
+          <div class="table-responsive" style="max-height: 200px; border: 1px solid var(--glass-border); border-radius: 8px;">
+            <table class="import-preview-table" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th>الرقم الوظيفي</th>
+                  <th>الموظف</th>
+                  <th>السنوي الجديد</th>
+                  <th>المرحل الجديد</th>
+                  <th>الراحات الجديد</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-tbody">
+                <!-- تعبأ ديناميكياً بالمعاينة -->
+              </tbody>
+            </table>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;" onclick="confirmImportCSV()">
+            <i data-lucide="check"></i>
+            <span>تأكيد تحديث قاعدة البيانات بالأرصدة المستوردة</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. نافذة تعديل بيانات حسابات المستخدمين (المسؤول والمشرف) -->
+  <div class="modal-overlay" id="modal-edit-user-data">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>تعديل بيانات الحساب (مسؤول / مشرف)</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-user-data')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-user-data-id">
+        <div class="form-group">
+          <label class="form-label">الاسم بالكامل</label>
+          <input type="text" class="form-control" id="edit-user-data-name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني (Login Email)</label>
+          <input type="email" class="form-control" id="edit-user-data-email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور الجديدة (اتركه فارغاً للاحتفاظ بكلمة المرور الحالية)</label>
+          <input type="password" class="form-control" id="edit-user-data-pass" placeholder="••••••••">
+        </div>
+        <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top: 20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-user-data')">إلغاء</button>
+          <button class="btn btn-primary" onclick="submitEditUserData()"><i data-lucide="check"></i>حفظ التعديلات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الإشعار العائم Toast -->
+  <div class="toast-notification" id="app-toast">
+    <i data-lucide="check-circle" class="toast-icon" id="toast-icon-status"></i>
+    <span id="toast-message">تمت العملية بنجاح!</span>
+  </div>
+
+  </div> <!-- نهاية app-main-layout -->
+
+  <!-- ==================== ملفات البرمجة (SCRIPTS) ==================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+  <script src="firebase-sync.js"></script>
+
+</body>
+</html>
