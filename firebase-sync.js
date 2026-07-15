@@ -72,12 +72,14 @@
     applyCustomHeaders();
     setupDropdowns();
     
-    // Update active tab UI
-    const activeTabItem = document.querySelector('.menu-item.active');
-    const activeTab = activeTabItem ? activeTabItem.id.replace('tab-btn-', '') : 'dashboard';
-    renderTabContent(activeTab);
+    // Update active tab UI (Only if user is logged in)
+    if (typeof currentUser !== 'undefined' && currentUser) {
+      const activeTabItem = document.querySelector('.menu-item.active');
+      const activeTab = activeTabItem ? activeTabItem.id.replace('tab-btn-', '') : 'dashboard';
+      renderTabContent(activeTab);
+      renderNotificationsList();
+    }
     
-    renderNotificationsList();
     if (window.lucide) {
       lucide.createIcons();
     }
