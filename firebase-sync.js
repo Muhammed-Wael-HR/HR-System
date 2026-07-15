@@ -179,6 +179,8 @@
       contractingDivisions = settings.contractingDivisions || [];
       customFields = settings.customFields || [];
       customHeaders = settings.customHeaders || {};
+      if (typeof apartments !== 'undefined') apartments = settings.apartments || [];
+      if (typeof attendanceSchedule !== 'undefined') attendanceSchedule = settings.attendanceSchedule || {};
 
       // Write to localStorage for compatibility and UI cache
       localStorage.setItem('novahr_employees', JSON.stringify(employees));
@@ -255,6 +257,8 @@
         contractingDivisions: contractingDivisions,
         customFields: customFields,
         customHeaders: customHeaders,
+        apartments: typeof apartments !== 'undefined' ? apartments : [],
+        attendanceSchedule: typeof attendanceSchedule !== 'undefined' ? attendanceSchedule : {},
         org_name: localStorage.getItem('novahr_org_name') || '',
         org_address: localStorage.getItem('novahr_org_address') || '',
         org_tax_id: localStorage.getItem('novahr_org_tax_id') || '',
@@ -321,6 +325,8 @@
           contractingDivisions = settings.contractingDivisions || [];
           customFields = settings.customFields || [];
           customHeaders = settings.customHeaders || {};
+          if (typeof apartments !== 'undefined') apartments = settings.apartments || [];
+          if (typeof attendanceSchedule !== 'undefined') attendanceSchedule = settings.attendanceSchedule || {};
 
           localStorage.setItem('novahr_depts', JSON.stringify(departments));
           localStorage.setItem('novahr_branches', JSON.stringify(branches));

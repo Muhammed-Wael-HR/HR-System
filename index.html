@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="app-meta-title">NovaHR | النظام المتكامل لشؤون الموظفين والمقاولات</title>
+  <title id="app-meta-title">EMAK - Human Resources</title>
+  <!-- أيقونة التبويب (Favicon) -->
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
   <!-- نظام التنسيق الرئيسي المطور -->
   <link rel="stylesheet" href="style.css">
   <!-- مكتبة الأيقونات Lucide -->
@@ -15,20 +17,20 @@
   <div class="login-view-wrapper" id="login-screen">
     <div class="login-card">
       <div class="login-logo-container" id="login-logo-container">
-        <span id="login-logo-default">HR</span>
+        <span id="login-logo-default">EM</span>
         <img id="login-logo-img" class="login-logo-img" style="display:none;" alt="Logo">
       </div>
-      <h2 class="login-title" id="lbl-login-title">بوابة شؤون الموظفين NovaHR</h2>
-      <p class="login-subtitle" id="lbl-login-subtitle">يرجى تسجيل الدخول للولوج إلى النظام ومقاولات المشروع</p>
+      <h2 class="login-title" id="lbl-login-title">EMAK - Human Resources</h2>
+      <p class="login-subtitle" id="lbl-login-subtitle">يرجى تسجيل الدخول للولوج إلى نظام إدارة الموارد البشرية</p>
       
       <form id="form-login" onsubmit="event.preventDefault(); handleLogin();">
         <div class="form-group" style="text-align: right;">
           <label class="form-label" id="lbl-login-email">البريد الإلكتروني</label>
-          <input type="email" class="form-control" id="login-email" required placeholder="admin@novahr.com" value="admin@novahr.com">
+          <input type="email" class="form-control" id="login-email" required placeholder="البريد الإلكتروني" autocomplete="new-password">
         </div>
         <div class="form-group" style="text-align: right; margin-bottom: 12px;">
           <label class="form-label" id="lbl-login-password">كلمة المرور</label>
-          <input type="password" class="form-control" id="login-password" required placeholder="••••••••" value="admin123">
+          <input type="password" class="form-control" id="login-password" required placeholder="••••••••" autocomplete="new-password">
         </div>
         
         <!-- خانة تذكرني المضافة للمرحلة الثالثة -->
@@ -43,11 +45,11 @@
         </button>
       </form>
       
-      <p style="font-size:11px; color: var(--text-muted); margin-top:20px;">
-        البيانات الافتراضية للمراجعة:<br>
-        المدير المسؤول: admin@novahr.com / admin123<br>
-        المشرف 1: moderator1@novahr.com / 123
-      </p>
+      <div id="login-error-msg" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 8px; padding: 12px; margin-top: 12px; color: #fca5a5; font-size: 13px; text-align: right; align-items: center; gap: 8px;">
+        <i data-lucide="alert-triangle" style="width:18px;height:18px;color:#ef4444;flex-shrink:0;"></i>
+        <span>تم إدخال اسم المستخدم أو كلمة المرور بشكل خاطئ. يُرجى المحاولة مرة أخرى.</span>
+      </div>
+      <p style="font-size:12px; color: var(--text-muted); margin-top:20px; text-align:center;">© 2026 إيماك - نظام إدارة الموارد البشرية</p>
     </div>
   </div>
 
@@ -59,10 +61,13 @@
       <!-- ربط الشعار والاسم بالصفحة الرئيسية -->
       <div class="sidebar-brand" onclick="switchTab('dashboard')">
         <div class="sidebar-logo" id="brand-logo-container">
-          <span id="brand-logo-default">N</span>
+          <span id="brand-logo-default">E</span>
           <img id="brand-logo-img" class="brand-logo-img" style="display:none;" alt="Logo">
         </div>
-        <span class="brand-text" id="lbl-brand-name">NovaHR</span>
+        <div style="display:flex;flex-direction:column;line-height:1.2;">
+          <span class="brand-text" id="lbl-brand-name" style="font-size:20px;font-weight:800;">EMAK</span>
+          <span style="font-size:10px;color:var(--text-secondary);font-weight:500;">نظام إدارة الموارد البشرية</span>
+        </div>
         <!-- زر إغلاق الشريط الجانبي في الهواتف -->
         <button class="btn-icon hamburger-btn" style="margin-right: auto;" onclick="event.stopPropagation(); toggleSidebar(false);">
           <i data-lucide="x"></i>
@@ -97,6 +102,14 @@
         <div class="menu-item" id="tab-btn-perf-rewards" onclick="switchTab('perf-rewards')">
           <i data-lucide="award"></i>
           <span id="sidebar-lbl-perf-rewards">الأداء والحوافز</span>
+        </div>
+        <div class="menu-item" id="tab-btn-insurance" onclick="switchTab('insurance')">
+          <i data-lucide="shield-check"></i>
+          <span id="sidebar-lbl-insurance">التأمينات</span>
+        </div>
+        <div class="menu-item" id="tab-btn-housing" onclick="switchTab('housing')">
+          <i data-lucide="home"></i>
+          <span id="sidebar-lbl-housing">تقرير السكن الشهري</span>
         </div>
         <div class="menu-item" id="tab-btn-admin" onclick="switchTab('admin')">
           <i data-lucide="settings"></i>
@@ -135,6 +148,10 @@
           <button class="btn btn-success" id="btn-quick-attendance" onclick="openModal('modal-quick-attendance')">
             <i data-lucide="clock"></i>
             <span id="lbl-quick-attendance-btn">تسجيل حضور سريع</span>
+          </button>
+          <button class="btn" id="btn-quick-checkout" onclick="openModal('modal-quick-checkout')" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+            <i data-lucide="log-out"></i>
+            <span>تسجيل انصراف سريع</span>
           </button>
           
           <!-- قائمة الإشعارات المنسدلة -->
@@ -190,6 +207,18 @@
         
         <!-- 1. صفحة لوحة التحكم (Dashboard) -->
         <section class="tab-page active" id="tab-page-dashboard">
+          
+          <!-- عنصر تاريخ اليوم -->
+          <div class="dashboard-panel" style="margin-bottom: 24px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(30, 41, 59, 0.4) 100%);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <i data-lucide="calendar" style="width: 28px; height: 28px; color: var(--accent-color);"></i>
+              <div>
+                <div id="dashboard-date-today" style="font-size: 18px; font-weight: 700; color: var(--text-primary);"></div>
+                <div id="dashboard-date-hijri" style="font-size: 13px; color: var(--text-secondary);"></div>
+              </div>
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted);" id="dashboard-greeting"></div>
+          </div>
           
           <!-- شبكة الإحصائيات التفاعلية -->
           <div class="metrics-grid" id="dashboard-metrics-grid">
@@ -789,6 +818,169 @@
             </div>
           </div>
 
+        </section>
+
+        <!-- 6. قسم التأمينات (الاجتماعية والطبية) -->
+        <section class="tab-page" id="tab-page-insurance">
+          <div class="sub-tab-bar">
+            <button class="sub-tab-btn active" id="btn-sub-tab-social-ins" onclick="switchInsuranceSubTab('social')">
+              <i data-lucide="building-2"></i>
+              <span>التأمينات الاجتماعية</span>
+            </button>
+            <button class="sub-tab-btn" id="btn-sub-tab-medical-ins" onclick="switchInsuranceSubTab('medical')">
+              <i data-lucide="heart-pulse"></i>
+              <span>التأمينات الطبية</span>
+            </button>
+          </div>
+
+          <!-- أ) التأمينات الاجتماعية -->
+          <div class="sub-tab-content active" id="ins-sub-social">
+            <div class="dashboard-panel" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(30, 41, 59, 0.6) 100%); margin-bottom: 24px;">
+              <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">التأمينات الاجتماعية - القانون رقم 148 لسنة 2019</h2>
+              <p style="font-size: 14px; color: var(--text-secondary); font-weight: 500;">حصة العامل: 11% من أجر الاشتراك | حصة صاحب العمل: 18.75% من أجر الاشتراك</p>
+            </div>
+            
+            <div class="actions-bar">
+              <div class="search-wrapper">
+                <input type="text" class="search-input" id="search-social-ins" placeholder="ابحث بالاسم أو الرقم الوظيفي..." oninput="filterSocialInsurance()">
+                <i data-lucide="search"></i>
+              </div>
+              <div class="filters-wrapper">
+                <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('social-ins-table', 'social_insurance')">
+                  <i data-lucide="download"></i>
+                  <span>تصدير Excel</span>
+                </button>
+                <button class="btn btn-secondary btn-mini" onclick="window.print()">
+                  <i data-lucide="printer"></i>
+                  <span>طباعة</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table-premium" id="social-ins-table">
+                <thead>
+                  <tr>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
+                    <th>الرقم التأميني</th>
+                    <th>أجر الاشتراك</th>
+                    <th>حصة العامل (11%)</th>
+                    <th>حصة صاحب العمل (18.75%)</th>
+                    <th>إجمالي الاشتراك</th>
+                    <th>تاريخ الاشتراك</th>
+                    <th>الحالة</th>
+                    <th>العمليات</th>
+                  </tr>
+                </thead>
+                <tbody id="social-ins-table-body">
+                  <!-- تعبأ ديناميكياً -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ب) التأمينات الطبية -->
+          <div class="sub-tab-content" id="ins-sub-medical" style="display: none;">
+            <div class="dashboard-panel" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(30, 41, 59, 0.6) 100%); margin-bottom: 24px;">
+              <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">التأمينات الطبية وبوالص التأمين الصحي</h2>
+              <p style="font-size: 14px; color: var(--text-secondary); font-weight: 500;">إدارة بوالص التأمين الطبي للموظفين والشركات التغطية</p>
+            </div>
+            
+            <div class="actions-bar">
+              <div class="search-wrapper">
+                <input type="text" class="search-input" id="search-medical-ins" placeholder="ابحث بالاسم أو رقم البوليصة..." oninput="filterMedicalInsurance()">
+                <i data-lucide="search"></i>
+              </div>
+              <div class="filters-wrapper">
+                <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('medical-ins-table', 'medical_insurance')">
+                  <i data-lucide="download"></i>
+                  <span>تصدير Excel</span>
+                </button>
+                <button class="btn btn-secondary btn-mini" onclick="window.print()">
+                  <i data-lucide="printer"></i>
+                  <span>طباعة</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table-premium" id="medical-ins-table">
+                <thead>
+                  <tr>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
+                    <th>شركة التأمين</th>
+                    <th>رقم البوليصة</th>
+                    <th>الفئة التأمينية</th>
+                    <th>تاريخ البدء</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>الحالة</th>
+                    <th>العمليات</th>
+                  </tr>
+                </thead>
+                <tbody id="medical-ins-table-body">
+                  <!-- تعبأ ديناميكياً -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. قسم تقرير السكن الشهري -->
+        <section class="tab-page" id="tab-page-housing">
+          <div class="dashboard-panel" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(30, 41, 59, 0.6) 100%); margin-bottom: 24px;">
+            <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">تقرير السكن الشهري وإدارة الشقق</h2>
+            <p style="font-size: 14px; color: var(--text-secondary); font-weight: 500;">إدارة الشقق السكنية وتسكين الموظفين ومتابعة مواعيد رفع التقارير</p>
+          </div>
+
+          <div class="dashboard-row" style="margin-bottom: 24px;">
+            <div class="dashboard-panel" id="housing-countdown-panel" style="text-align: center; padding: 20px; flex: 1;">
+              <h3 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">الأيام المتبقية لرفع تقرير السكن الشهري</h3>
+              <div id="housing-countdown" style="font-size: 48px; font-weight: 900; color: var(--accent-color);">--</div>
+              <p id="housing-countdown-msg" style="font-size: 13px; color: var(--text-secondary); margin-top: 8px;"></p>
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <div class="search-wrapper">
+              <input type="text" class="search-input" id="search-housing" placeholder="ابحث عن شقة أو موظف..." oninput="filterHousing()">
+              <i data-lucide="search"></i>
+            </div>
+            <div class="filters-wrapper">
+              <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('housing-table-export', 'housing_report')">
+                <i data-lucide="download"></i>
+                <span>تصدير Excel</span>
+              </button>
+              <button class="btn btn-primary" onclick="openModal('modal-add-apartment')">
+                <i data-lucide="plus"></i>
+                <span>إضافة شقة جديدة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="projects-grid" id="housing-list-container" style="margin-bottom: 24px;">
+            <!-- تعبأ ديناميكياً ببطاقات الشقق السكنية -->
+          </div>
+
+          <!-- جدول مخفي للتصدير فقط -->
+          <div style="display:none;">
+            <table id="housing-table-export">
+              <thead>
+                <tr>
+                  <th>اسم الشقة</th>
+                  <th>رقم الشقة</th>
+                  <th>العنوان</th>
+                  <th>عدد الغرف</th>
+                  <th>الإيجار الشهري</th>
+                  <th>الموظفين المسكنين</th>
+                </tr>
+              </thead>
+              <tbody id="housing-table-export-body">
+                <!-- تعبأ ديناميكياً للتصدير -->
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <!-- 8. صفحة الإعدادات الإدارية الكبرى - مركز التحكم الشامل (Admin Control Panel) -->
@@ -1959,7 +2151,7 @@
   <div class="modal-overlay" id="modal-quick-attendance">
     <div class="modal-box" style="max-width: 450px;">
       <div class="modal-header">
-        <h2>تسجيل الحضور / الانصراف السريع اليوم</h2>
+        <h2>تسجيل الحضور السريع اليوم</h2>
         <button class="modal-close" onclick="closeModal('modal-quick-attendance')">&times;</button>
       </div>
       <div class="modal-body">
@@ -1970,14 +2162,15 @@
           </select>
         </div>
         
+        <div class="form-group">
+          <label class="form-label">ساعة الحضور</label>
+          <input type="time" class="form-control" id="quick-attend-time">
+        </div>
+        
         <div style="display: flex; gap: 12px; margin-top: 24px;">
           <button class="btn btn-success" style="flex: 1; justify-content: center; padding: 14px;" onclick="quickCheckIn()">
             <i data-lucide="log-in"></i>
             <span>تسجيل حضور</span>
-          </button>
-          <button class="btn btn-primary" style="flex: 1; justify-content: center; padding: 14px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="quickCheckOut()">
-            <i data-lucide="log-out"></i>
-            <span>تسجيل انصراف</span>
           </button>
         </div>
       </div>
@@ -2068,6 +2261,183 @@
     <i data-lucide="check-circle" class="toast-icon" id="toast-icon-status"></i>
     <span id="toast-message">تمت العملية بنجاح!</span>
   </div>
+
+  </div>
+
+  <!-- 14. نافذة تسجيل الانصراف السريع -->
+  <div class="modal-overlay" id="modal-quick-checkout">
+    <div class="modal-box" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2>تسجيل الانصراف السريع اليوم</h2>
+        <button class="modal-close" onclick="closeModal('modal-quick-checkout')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">الموظف المراد تسجيل انصرافه</label>
+          <select class="form-control" id="quick-checkout-emp-select">
+            <!-- يعبأ ديناميكياً -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ساعة الانصراف</label>
+          <input type="time" class="form-control" id="quick-checkout-time">
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button class="btn btn-danger" style="flex: 1; justify-content: center; padding: 14px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;" onclick="quickCheckOut()">
+            <i data-lucide="log-out"></i>
+            <span>تسجيل انصراف</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. نافذة تعديل بيانات التأمين الاجتماعي لموظف -->
+  <div class="modal-overlay" id="modal-edit-social-ins">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>تعديل الاشتراك بالتأمينات الاجتماعية</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-social-ins')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-social-emp-id">
+        <h3 id="edit-social-emp-name" style="font-size:16px; font-weight:700; color:var(--accent-color); margin-bottom:16px;">اسم الموظف</h3>
+        
+        <div class="form-group">
+          <label class="form-label">الرقم التأميني</label>
+          <input type="text" class="form-control" id="edit-social-number" placeholder="مثال: 123456789">
+        </div>
+        <div class="form-group">
+          <label class="form-label">أجر الاشتراك التأميني (ج.م)</label>
+          <input type="number" class="form-control" id="edit-social-salary" placeholder="مثال: 3000" oninput="calculateInsuranceShares()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاريخ الاشتراك</label>
+          <input type="date" class="form-control" id="edit-social-start-date">
+        </div>
+
+        <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; margin-top: 16px; font-size: 13px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span>حصة العامل (11%):</span>
+            <span id="calc-social-emp-share" style="font-weight:600; color:var(--warning);">0.00 ج.م</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span>حصة صاحب العمل (18.75%):</span>
+            <span id="calc-social-comp-share" style="font-weight:600; color:var(--info);">0.00 ج.م</span>
+          </div>
+          <div style="border-top:1px solid var(--glass-border); padding-top:6px; margin-top:6px; display:flex; justify-content:space-between; font-weight:700;">
+            <span>إجمالي الاشتراك الشهري:</span>
+            <span id="calc-social-total" style="color:var(--success);">0.00 ج.م</span>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top: 20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-social-ins')">إلغاء</button>
+          <button class="btn btn-primary" onclick="submitSocialInsurance()"><i data-lucide="check"></i>حفظ بيانات التأمين</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. نافذة تعديل بيانات التأمين الطبي لموظف -->
+  <div class="modal-overlay" id="modal-edit-medical-ins">
+    <div class="modal-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>تعديل بوليصة التأمين الطبي للموظف</h2>
+        <button class="modal-close" onclick="closeModal('modal-edit-medical-ins')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-medical-emp-id">
+        <h3 id="edit-medical-emp-name" style="font-size:16px; font-weight:700; color:var(--accent-color); margin-bottom:16px;">اسم الموظف</h3>
+        
+        <div class="form-group">
+          <label class="form-label">شركة التأمين الطبي</label>
+          <input type="text" class="form-control" id="edit-medical-company" placeholder="مثال: مصر للتأمين">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم البوليصة / الكارت</label>
+          <input type="text" class="form-control" id="edit-medical-policy" placeholder="مثال: POL-998877">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الفئة التأمينية</label>
+          <select class="form-control" id="edit-medical-category">
+            <option value="">-- اختر الفئة --</option>
+            <option value="A">الفئة الممتازة (A)</option>
+            <option value="B">الفئة المتوسطة (B)</option>
+            <option value="C">الفئة العادية (C)</option>
+          </select>
+        </div>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">تاريخ بدء التغطية</label>
+            <input type="date" class="form-control" id="edit-medical-start">
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ انتهاء التغطية</label>
+            <input type="date" class="form-control" id="edit-medical-end">
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top: 20px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-medical-ins')">إلغاء</button>
+          <button class="btn btn-primary" onclick="submitMedicalInsurance()"><i data-lucide="check"></i>حفظ بوليصة التأمين</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. نافذة إضافة/تعديل شقة سكنية جديدة -->
+  <div class="modal-overlay" id="modal-add-apartment">
+    <div class="modal-box" style="max-width: 550px;">
+      <div class="modal-header">
+        <h2>إضافة / تعديل بيانات شقة سكنية</h2>
+        <button class="modal-close" onclick="closeModal('modal-add-apartment')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-apartment" onsubmit="event.preventDefault(); submitApartment();">
+          <input type="hidden" id="apartment-id">
+          
+          <div class="form-group">
+            <label class="form-label">اسم الشقة / العمارة</label>
+            <input type="text" class="form-control" id="apartment-name" placeholder="مثال: سكن مهندسي طريق الساحل" required>
+          </div>
+          <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label">رقم الشقة</label>
+              <input type="text" class="form-control" id="apartment-number" placeholder="مثال: 5" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">عدد الغرف</label>
+              <input type="number" class="form-control" id="apartment-rooms" placeholder="مثال: 3" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">العنوان بالتفصيل</label>
+            <input type="text" class="form-control" id="apartment-address" placeholder="مثال: ش الإسكندرية، مطروح" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">قيمة الإيجار الشهري (ج.م)</label>
+            <input type="number" class="form-control" id="apartment-rent" placeholder="مثال: 5000" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تسكين الموظفين بالشقة</label>
+            <div id="apartment-tenants-checkboxes" style="max-height:150px; overflow-y:auto; background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; border:1px solid var(--glass-border);">
+              <!-- تعبأ ديناميكياً بقائمة الموظفين -->
+            </div>
+          </div>
+
+          <div class="modal-footer" style="padding: 16px 0 0 0; border: none; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-apartment')">إلغاء</button>
+            <button type="submit" class="btn btn-primary"><i data-lucide="check"></i>حفظ الشقة السكنية</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- زر القائمة الجانبية المتجاوب وخلفية التراكب للهواتف -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 
   </div> <!-- نهاية app-main-layout -->
 

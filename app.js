@@ -220,6 +220,7 @@ function setupDropdowns() {
 
   const leaveEmpSelect = document.getElementById('leave-emp-select');
   const quickAttendSelect = document.getElementById('quick-attend-emp-select');
+  const quickCheckoutSelect = document.getElementById('quick-checkout-emp-select');
   const incidentEmpSelect = document.getElementById('incident-emp-select');
   
   if (visibleEmployees.length > 0) {
@@ -228,11 +229,13 @@ function setupDropdowns() {
     
     if (leaveEmpSelect) leaveEmpSelect.innerHTML = leaveEmpOptionsHtml || '<option value="">لا يوجد موظفون (Staff) متاحون</option>';
     if (quickAttendSelect) quickAttendSelect.innerHTML = empOptionsHtml;
+    if (quickCheckoutSelect) quickCheckoutSelect.innerHTML = empOptionsHtml;
     if (incidentEmpSelect) incidentEmpSelect.innerHTML = empOptionsHtml;
   } else {
     const fallback = '<option value="">لا يوجد موظفون متاحون</option>';
     if (leaveEmpSelect) leaveEmpSelect.innerHTML = fallback;
     if (quickAttendSelect) quickAttendSelect.innerHTML = fallback;
+    if (quickCheckoutSelect) quickCheckoutSelect.innerHTML = fallback;
     if (incidentEmpSelect) incidentEmpSelect.innerHTML = fallback;
   }
 
@@ -241,8 +244,13 @@ function setupDropdowns() {
   const editEmpProj = document.getElementById('edit-emp-project-assign');
   const transferTargetProj = document.getElementById('transfer-target-project');
   
-  const projOptionsHtml = '<option value="">-- غير محمل على مشروع --</option>' + 
-    projects.map(p => `<option value="${p.id}">${p.name} (${p.costCenter})</option>`).join('');
+  let projOptionsHtml = '';
+  if (projects.length > 0) {
+    projOptionsHtml = '<option value="">-- غير محمل على مشروع --</option>' + 
+      projects.map(p => `<option value="${p.id}">${p.name} (${p.costCenter})</option>`).join('');
+  } else {
+    projOptionsHtml = '<option value="">لا توجد بيانات حالياً. يُرجى إضافة مشروع جديد من الإعدادات.</option>';
+  }
     
   if (addEmpProj) addEmpProj.innerHTML = projOptionsHtml;
   if (editEmpProj) editEmpProj.innerHTML = projOptionsHtml;
@@ -250,8 +258,12 @@ function setupDropdowns() {
 
   const transferEmpSelect = document.getElementById('transfer-emp-select');
   if (transferEmpSelect) {
-    transferEmpSelect.innerHTML = '<option value="">-- اختر الموظف / العامل --</option>' + 
-      activeEmployees.map(emp => `<option value="${emp.id}">${emp.name} (${emp.id})</option>`).join('');
+    if (activeEmployees.length > 0) {
+      transferEmpSelect.innerHTML = '<option value="">-- اختر الموظف / العامل --</option>' + 
+        activeEmployees.map(emp => `<option value="${emp.id}">${emp.name} (${emp.id})</option>`).join('');
+    } else {
+      transferEmpSelect.innerHTML = '<option value="">لا يوجد موظفون متاحون للنقل</option>';
+    }
   }
   
   const filterDept = document.getElementById('filter-department');
@@ -265,18 +277,25 @@ function setupDropdowns() {
   const adminBranchDeptSelect = document.getElementById('admin-branch-dept-select');
   
   // فلتر الأقسام
+  const deptFallbackHtml = '<option value="">لا توجد بيانات حالياً. يُرجى إضافة إدارة جديدة من الإعدادات.</option>';
   if (filterDept) {
     filterDept.innerHTML = `<option value="">جميع الأقسام</option>` + 
       departments.map(d => `<option value="${d}">${d}</option>`).join('');
   }
   if (addEmpDept) {
-    addEmpDept.innerHTML = departments.map(d => `<option value="${d}">${d}</option>`).join('');
+    addEmpDept.innerHTML = departments.length > 0
+      ? departments.map(d => `<option value="${d}">${d}</option>`).join('')
+      : deptFallbackHtml;
   }
   if (editEmpDept) {
-    editEmpDept.innerHTML = departments.map(d => `<option value="${d}">${d}</option>`).join('');
+    editEmpDept.innerHTML = departments.length > 0
+      ? departments.map(d => `<option value="${d}">${d}</option>`).join('')
+      : deptFallbackHtml;
   }
   if (adminBranchDeptSelect) {
-    adminBranchDeptSelect.innerHTML = departments.map(d => `<option value="${d}">${d}</option>`).join('');
+    adminBranchDeptSelect.innerHTML = departments.length > 0
+      ? departments.map(d => `<option value="${d}">${d}</option>`).join('')
+      : deptFallbackHtml;
   }
   
   // فلتر المقاولات
@@ -481,6 +500,13 @@ function logActivity(text, type = 'info', visibility = 'all') {
 
 // ==================== 2. نظام تسجيل الدخول والصلاحيات والمصادقة (Authentication) ====================
 function handleLogin() {
+  // إخفاء رسالة الخطأ السابقة
+  const errMsg = document.getElementById('login-error-msg');
+  if (errMsg) {
+    errMsg.style.display = 'none';
+    errMsg.classList.remove('login-error-visible');
+  }
+
   const email = document.getElementById('login-email').value.trim();
   const pass = document.getElementById('login-password').value;
   const remember = document.getElementById('login-remember').checked;
@@ -495,6 +521,11 @@ function handleLogin() {
     return;
   }
   
+  // إظهار رسالة الخطأ المنسقة
+  if (errMsg) {
+    errMsg.style.display = 'flex';
+    errMsg.classList.add('login-error-visible');
+  }
   showToast("خطأ: البريد الإلكتروني أو كلمة المرور غير صحيحة!", "error");
 }
 
@@ -529,6 +560,16 @@ function checkLoginSession() {
     document.getElementById('display-user-name').textContent = currentUser.name;
     document.getElementById('display-user-role').textContent = currentUser.role === 'Admin' ? "مسؤول النظام (Admin)" : "مشرف النظام (Moderator)";
     
+    // تحميل الصورة الشخصية إذا كانت موجودة
+    const avatarEl = document.getElementById('current-user-avatar');
+    if (avatarEl) {
+      if (currentUser.avatar) {
+        avatarEl.innerHTML = `<img src="${currentUser.avatar}" class="header-user-avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+      } else {
+        avatarEl.textContent = currentUser.name.charAt(0);
+      }
+    }
+
     applyAccessControl();
     if (currentUser.permissions.includes('dashboard')) {
       switchTab('dashboard');
@@ -549,7 +590,7 @@ function applyAccessControl() {
     const tabId = item.id.replace('tab-btn-', '');
     
     // فحص الصلاحيات ووجود التبويب
-    const hasPerm = currentUser.permissions.includes(tabId);
+    const hasPerm = (currentUser && currentUser.role === 'Admin') || (currentUser && currentUser.permissions.includes(tabId));
     const isTabEnabled = pageVisibilities[tabId] !== false; // تفعيل الصفحة إدارياً
     
     if (hasPerm && (tabId === 'dashboard' || tabId === 'admin' || isTabEnabled)) {
@@ -637,6 +678,12 @@ function renderTabContent(tabId) {
     case 'perf-rewards':
       switchPerformanceSubTab(currentPerformanceSubTab || 'disciplinary');
       break;
+    case 'insurance':
+      renderInsurancePage();
+      break;
+    case 'housing':
+      renderHousingPage();
+      break;
     case 'admin':
       switchSubConfig('identity');
       break;
@@ -672,9 +719,17 @@ function switchPerformanceSubTab(subTab) {
 
 function toggleSidebar(open) {
   const sidebar = document.getElementById('app-sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
   if (sidebar) {
-    if (open) sidebar.classList.add('open');
-    else sidebar.classList.remove('open');
+    if (open) {
+      sidebar.classList.add('open');
+      sidebar.classList.add('active');
+      if (overlay) overlay.classList.add('active');
+    } else {
+      sidebar.classList.remove('open');
+      sidebar.classList.remove('active');
+      if (overlay) overlay.classList.remove('active');
+    }
   }
 }
 
@@ -764,6 +819,30 @@ function clearNotifications() {
 
 // ==================== 4. لوحة التحكم والإحصائيات التفاعلية (Dashboard) ====================
 function renderDashboard() {
+  // عرض تاريخ اليوم والميلادي والهجري والترحيب
+  const today = new Date();
+  const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  
+  const dateEl = document.getElementById('dashboard-date-today');
+  if (dateEl) {
+    dateEl.textContent = daysAr[today.getDay()] + '، ' + today.getDate() + ' ' + monthsAr[today.getMonth()] + ' ' + today.getFullYear();
+  }
+  
+  const hijriEl = document.getElementById('dashboard-date-hijri');
+  if (hijriEl) {
+    try {
+      hijriEl.textContent = today.toLocaleDateString('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }) + ' هـ';
+    } catch(e) {
+      hijriEl.textContent = '';
+    }
+  }
+  
+  const greetEl = document.getElementById('dashboard-greeting');
+  if (greetEl && currentUser) {
+    greetEl.textContent = 'مرحباً، ' + currentUser.name + ' (' + (currentUser.role === 'Admin' ? 'مسؤول عام' : 'مشرف') + ')';
+  }
+
   const visibleProjects = currentUser.role === 'Admin' 
     ? projects 
     : projects.filter(p => currentUser.allowedProjects.includes(p.id));
@@ -938,8 +1017,12 @@ function renderEmployeesTable(filteredList) {
     return;
   }
   
-  // فرز الموظفين تصاعدياً بالرقم الوظيفي
-  filteredList.sort((a, b) => a.id.localeCompare(b.id));
+  // فرز الموظفين حسب القسم (الإدارة) ثم بالرقم الوظيفي
+  filteredList.sort((a, b) => {
+    const deptCompare = (a.department || '').localeCompare(b.department || '');
+    if (deptCompare !== 0) return deptCompare;
+    return a.id.localeCompare(b.id);
+  });
 
   filteredList.forEach(emp => {
     let statusClass = 'badge-active';
@@ -1916,10 +1999,21 @@ function quickCheckIn() {
   
   if (emp) {
     let log = emp.attendanceLogs.find(l => l.date === selectedDate);
-    const now = new Date();
-    const hoursVal = now.getHours();
-    const minutesVal = now.getMinutes();
-    const timeStr = `${String(hoursVal).padStart(2, '0')}:${String(minutesVal).padStart(2, '0')}`;
+    const customTime = document.getElementById('quick-attend-time').value;
+    
+    let timeStr;
+    let hoursVal, minutesVal;
+    
+    if (customTime) {
+      timeStr = customTime;
+      hoursVal = parseInt(customTime.split(':')[0]);
+      minutesVal = parseInt(customTime.split(':')[1]);
+    } else {
+      const now = new Date();
+      hoursVal = now.getHours();
+      minutesVal = now.getMinutes();
+      timeStr = `${String(hoursVal).padStart(2, '0')}:${String(minutesVal).padStart(2, '0')}`;
+    }
     
     if (log && (log.status === 'On-Time' || log.status === 'Late')) {
       showToast("الموظف مسجل حضور بالفعل اليوم!", 'warning');
@@ -1957,17 +2051,24 @@ function quickCheckIn() {
 }
 
 function quickCheckOut() {
-  const empId = document.getElementById('quick-attend-emp-select').value;
+  const empId = document.getElementById('quick-checkout-emp-select').value;
   const emp = employees.find(e => e.id === empId);
   
   if (emp) {
     let log = emp.attendanceLogs.find(l => l.date === selectedDate);
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const customTime = document.getElementById('quick-checkout-time').value;
+    
+    let timeStr;
+    if (customTime) {
+      timeStr = customTime;
+    } else {
+      const now = new Date();
+      timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
     
     if (!log || log.status === 'Absent') {
       showToast("الموظف لم يسجل حضوراً اليوم ليتمكن من الخروج!", 'error');
-      closeModal('modal-quick-attendance');
+      closeModal('modal-quick-checkout');
       return;
     }
     
@@ -1976,7 +2077,7 @@ function quickCheckOut() {
     const logVis = proj ? `project:${proj.id}` : 'all';
     logActivity(`انصراف سريع: ${emp.name} (${emp.id}) الساعة ${timeStr}`, 'info', logVis);
     showToast(`سجل انصراف ${emp.name} اليوم الساعة ${timeStr}`);
-    closeModal('modal-quick-attendance');
+    closeModal('modal-quick-checkout');
     saveAndRefresh();
   }
 }
@@ -3237,7 +3338,7 @@ function applySystemLogoAndName() {
   const loginLogo = localStorage.getItem('novahr_login_page_logo');
   
   // تحديث التايتل في المتصفح والترويسة
-  document.title = `${customName} | النظام المطور لشؤون الموظفين والمقاولات`;
+  document.title = customName ? `${customName} - Human Resources` : "EMAK - Human Resources";
   
   const brandTextEl = document.getElementById('lbl-brand-name');
   if (brandTextEl) brandTextEl.textContent = customName;
@@ -3247,9 +3348,10 @@ function applySystemLogoAndName() {
   if (sidebarLogoContainer) {
     const sidebarDefault = document.getElementById('brand-logo-default');
     const sidebarImg = document.getElementById('brand-logo-img');
-    if (customLogo) {
+    const logoToUse = customLogo || 'logo.jpg';
+    if (logoToUse) {
       if (sidebarDefault) sidebarDefault.style.display = 'none';
-      if (sidebarImg) { sidebarImg.src = customLogo; sidebarImg.style.display = 'block'; }
+      if (sidebarImg) { sidebarImg.src = logoToUse; sidebarImg.style.display = 'block'; }
     } else {
       if (sidebarDefault) sidebarDefault.style.display = 'block';
       if (sidebarImg) sidebarImg.style.display = 'none';
@@ -3264,9 +3366,10 @@ function applySystemLogoAndName() {
   if (loginLogoContainer) {
     const loginDefault = document.getElementById('login-logo-default');
     const loginImg = document.getElementById('login-logo-img');
-    if (loginLogo) {
+    const loginLogoToUse = loginLogo || 'logo.jpg';
+    if (loginLogoToUse) {
       if (loginDefault) loginDefault.style.display = 'none';
-      if (loginImg) { loginImg.src = loginLogo; loginImg.style.display = 'block'; }
+      if (loginImg) { loginImg.src = loginLogoToUse; loginImg.style.display = 'block'; }
     } else {
       if (loginDefault) loginDefault.style.display = 'block';
       if (loginImg) loginImg.style.display = 'none';
@@ -4135,4 +4238,498 @@ function updateThemeIcon() {
     icon.setAttribute('data-lucide', currentTheme === 'dark' ? 'moon' : 'sun');
     lucide.createIcons();
   }
+}
+
+// ==================== 16. قسم التأمينات الاجتماعية والطبية (EMAK) ====================
+let currentInsuranceSubTab = 'social';
+
+function switchInsuranceSubTab(tab) {
+  currentInsuranceSubTab = tab;
+  const socialContent = document.getElementById('ins-sub-social');
+  const medicalContent = document.getElementById('ins-sub-medical');
+  const socialBtn = document.getElementById('btn-sub-tab-social-ins');
+  const medicalBtn = document.getElementById('btn-sub-tab-medical-ins');
+
+  if (socialContent) socialContent.style.display = tab === 'social' ? 'block' : 'none';
+  if (medicalContent) medicalContent.style.display = tab === 'medical' ? 'block' : 'none';
+  if (socialBtn) socialBtn.classList.toggle('active', tab === 'social');
+  if (medicalBtn) medicalBtn.classList.toggle('active', tab === 'medical');
+
+  renderInsurancePage();
+}
+
+function renderInsurancePage() {
+  renderSocialInsuranceTable();
+  renderMedicalInsuranceTable();
+}
+
+function renderSocialInsuranceTable() {
+  const tbody = document.getElementById('social-ins-table-body');
+  if (!tbody) return;
+  
+  const query = document.getElementById('search-social-ins')?.value.toLowerCase().trim() || '';
+  
+  // تصفية الموظفين النشطين (Staff)
+  const staffEmps = employees.filter(e => e.status !== 'Terminated' && e.employmentType === 'Staff');
+  const visibleEmps = currentUser.role === 'Admin'
+    ? staffEmps
+    : staffEmps.filter(emp => projects.some(p => p.assignedEmployees.includes(emp.id) && currentUser.allowedProjects.includes(p.id)));
+
+  const filtered = visibleEmps.filter(emp => 
+    emp.name.toLowerCase().includes(query) || emp.id.toLowerCase().includes(query)
+  );
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 24px;">لا توجد بيانات تأمينات اجتماعية مطابقة.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(emp => {
+    const insData = emp.insuranceData || {};
+    const subSalary = insData.subscriptionSalary || emp.salary || 0;
+    const empShare = (subSalary * 0.11);
+    const compShare = (subSalary * 0.1875);
+    const total = empShare + compShare;
+    
+    return `
+      <tr>
+        <td style="font-weight:700;">${emp.id}</td>
+        <td style="font-weight:600;">${emp.name}</td>
+        <td>${insData.insuranceNumber || '<span style="color:var(--text-muted);">غير مشترك</span>'}</td>
+        <td>${subSalary.toLocaleString()} ج.م</td>
+        <td style="color:var(--warning); font-weight:600;">${empShare.toFixed(2)} ج.م</td>
+        <td style="color:var(--info); font-weight:600;">${compShare.toFixed(2)} ج.م</td>
+        <td style="font-weight:700; color:var(--success);">${total.toFixed(2)} ج.م</td>
+        <td>${insData.startDate || '-'}</td>
+        <td><span class="badge ${insData.insuranceNumber ? 'badge-active' : 'badge-terminated'}">${insData.insuranceNumber ? 'نشط/مشترك' : 'غير مغطى'}</span></td>
+        <td>
+          <button class="btn btn-secondary btn-mini" onclick="editSocialInsurance('${emp.id}')" title="تعديل">
+            <i data-lucide="edit-3"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderMedicalInsuranceTable() {
+  const tbody = document.getElementById('medical-ins-table-body');
+  if (!tbody) return;
+  
+  const query = document.getElementById('search-medical-ins')?.value.toLowerCase().trim() || '';
+  
+  // تصفية جميع الموظفين النشطين
+  const activeEmps = employees.filter(e => e.status !== 'Terminated');
+  const visibleEmps = currentUser.role === 'Admin'
+    ? activeEmps
+    : activeEmps.filter(emp => projects.some(p => p.assignedEmployees.includes(emp.id) && currentUser.allowedProjects.includes(p.id)));
+
+  const filtered = visibleEmps.filter(emp => 
+    emp.name.toLowerCase().includes(query) || emp.id.toLowerCase().includes(query)
+  );
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 24px;">لا توجد بيانات تأمينات طبية مطابقة.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(emp => {
+    const med = emp.medicalInsurance || {};
+    
+    return `
+      <tr>
+        <td style="font-weight:700;">${emp.id}</td>
+        <td style="font-weight:600;">${emp.name}</td>
+        <td>${med.company || '-'}</td>
+        <td>${med.policyNumber || '<span style="color:var(--text-muted);">غير مغطى</span>'}</td>
+        <td>${med.category ? `فئة (${med.category})` : '-'}</td>
+        <td>${med.startDate || '-'}</td>
+        <td>${med.endDate || '-'}</td>
+        <td><span class="badge ${med.policyNumber ? 'badge-active' : 'badge-terminated'}">${med.policyNumber ? 'نشط/مغطى' : 'غير مغطى'}</span></td>
+        <td>
+          <button class="btn btn-secondary btn-mini" onclick="editMedicalInsurance('${emp.id}')" title="تعديل">
+            <i data-lucide="edit-3"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  if (window.lucide) lucide.createIcons();
+}
+
+function filterSocialInsurance() {
+  renderSocialInsuranceTable();
+}
+
+function filterMedicalInsurance() {
+  renderMedicalInsuranceTable();
+}
+
+function editSocialInsurance(empId) {
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  document.getElementById('edit-social-emp-id').value = emp.id;
+  document.getElementById('edit-social-emp-name').textContent = `${emp.name} (${emp.id})`;
+  
+  const insData = emp.insuranceData || {};
+  document.getElementById('edit-social-number').value = insData.insuranceNumber || '';
+  document.getElementById('edit-social-salary').value = insData.subscriptionSalary || emp.salary || 0;
+  document.getElementById('edit-social-start-date').value = insData.startDate || '';
+  
+  calculateInsuranceShares();
+  openModal('modal-edit-social-ins');
+}
+
+function calculateInsuranceShares() {
+  const subSalary = parseFloat(document.getElementById('edit-social-salary').value) || 0;
+  const empShare = subSalary * 0.11;
+  const compShare = subSalary * 0.1875;
+  const total = empShare + compShare;
+  
+  document.getElementById('calc-social-emp-share').textContent = `${empShare.toFixed(2)} ج.م`;
+  document.getElementById('calc-social-comp-share').textContent = `${compShare.toFixed(2)} ج.م`;
+  document.getElementById('calc-social-total').textContent = `${total.toFixed(2)} ج.م`;
+}
+
+function submitSocialInsurance() {
+  const empId = document.getElementById('edit-social-emp-id').value;
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  const insuranceNumber = document.getElementById('edit-social-number').value.trim();
+  const subscriptionSalary = parseFloat(document.getElementById('edit-social-salary').value) || 0;
+  const startDate = document.getElementById('edit-social-start-date').value;
+  
+  emp.insuranceData = {
+    insuranceNumber,
+    subscriptionSalary,
+    startDate
+  };
+  
+  logActivity(`تم تحديث التأمينات الاجتماعية للموظف: ${emp.name} (${emp.id})`, 'info', 'system');
+  showToast(`تم حفظ بيانات التأمين الاجتماعي لـ ${emp.name}`);
+  closeModal('modal-edit-social-ins');
+  saveAndRefresh();
+}
+
+function editMedicalInsurance(empId) {
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  document.getElementById('edit-medical-emp-id').value = emp.id;
+  document.getElementById('edit-medical-emp-name').textContent = `${emp.name} (${emp.id})`;
+  
+  const med = emp.medicalInsurance || {};
+  document.getElementById('edit-medical-company').value = med.company || '';
+  document.getElementById('edit-medical-policy').value = med.policyNumber || '';
+  document.getElementById('edit-medical-category').value = med.category || '';
+  document.getElementById('edit-medical-start').value = med.startDate || '';
+  document.getElementById('edit-medical-end').value = med.endDate || '';
+  
+  openModal('modal-edit-medical-ins');
+}
+
+function submitMedicalInsurance() {
+  const empId = document.getElementById('edit-medical-emp-id').value;
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  const company = document.getElementById('edit-medical-company').value.trim();
+  const policyNumber = document.getElementById('edit-medical-policy').value.trim();
+  const category = document.getElementById('edit-medical-category').value;
+  const startDate = document.getElementById('edit-medical-start').value;
+  const endDate = document.getElementById('edit-medical-end').value;
+  
+  emp.medicalInsurance = {
+    company,
+    policyNumber,
+    category,
+    startDate,
+    endDate
+  };
+  
+  logActivity(`تم تحديث التأمين الطبي للموظف: ${emp.name} (${emp.id})`, 'info', 'system');
+  showToast(`تم حفظ بوليصة التأمين الطبي لـ ${emp.name}`);
+  closeModal('modal-edit-medical-ins');
+  saveAndRefresh();
+}
+
+// ==================== 17. قسم تقرير السكن الشهري (EMAK) ====================
+let apartments = [];
+
+function renderHousingPage() {
+  renderHousingCountdown();
+  renderHousingCards();
+  renderHousingExportTable();
+}
+
+function renderHousingCountdown() {
+  const now = new Date();
+  const day = now.getDate();
+  const el = document.getElementById('housing-countdown');
+  const msgEl = document.getElementById('housing-countdown-msg');
+  if (!el || !msgEl) return;
+  
+  if (day <= 5) {
+    const remaining = 5 - day;
+    el.textContent = remaining;
+    if (remaining <= 1) {
+      el.className = 'countdown-urgent';
+      msgEl.textContent = '⚠️ تنبيه عاجل: الموعد النهائي لرفع التقرير اليوم أو غداً (الحد الأقصى يوم 5 من الشهر)!';
+    } else {
+      el.className = 'countdown-warning';
+      msgEl.textContent = 'تحذير: اقترب الموعد النهائي لتقديم التقرير السكني الشهري.';
+    }
+  } else {
+    // حساب الأيام للشهر القادم
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const timeDiff = nextMonth.getTime() - now.getTime();
+    const daysUntilNext = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 5;
+    
+    el.textContent = daysUntilNext;
+    el.className = 'countdown-safe';
+    msgEl.textContent = 'فترة تقديم التقرير انتهت. التقرير القادم سيبدأ في بداية الشهر الجديد.';
+  }
+}
+
+function renderHousingCards() {
+  const container = document.getElementById('housing-list-container');
+  if (!container) return;
+  
+  const query = document.getElementById('search-housing')?.value.toLowerCase().trim() || '';
+  
+  // تصفية الشقق السكنية المتاحة بناءً على المشروع للمشرفين
+  const visibleApartments = apartments.filter(apt => {
+    if (currentUser.role === 'Admin') return true;
+    // عرض الشقق التي بها على الأقل ساكن واحد في مشروع مسموح به
+    const hasAllowedResident = (apt.residents || []).some(empId => {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return false;
+      return projects.some(p => p.assignedEmployees.includes(emp.id) && currentUser.allowedProjects.includes(p.id));
+    });
+    return hasAllowedResident;
+  });
+
+  const filtered = visibleApartments.filter(apt => 
+    apt.name.toLowerCase().includes(query) || 
+    apt.number.toLowerCase().includes(query) || 
+    (apt.residents || []).some(rId => {
+      const emp = employees.find(e => e.id === rId);
+      return emp && emp.name.toLowerCase().includes(query);
+    })
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; color: var(--text-muted); padding: 48px; grid-column: 1 / -1;">
+        <i data-lucide="home" style="width: 48px; height: 48px; margin-bottom: 12px; stroke-width:1.5;"></i>
+        <p>لا توجد شقق سكنية مسجلة حالياً أو مطابقة للبحث.</p>
+      </div>
+    `;
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  container.innerHTML = filtered.map(apt => {
+    const residentsHtml = (apt.residents || []).map(rId => {
+      const emp = employees.find(e => e.id === rId);
+      if (!emp) return '';
+      return `
+        <div class="resident-item">
+          <i data-lucide="user" style="width:14px; height:14px;"></i>
+          <span>${emp.name} (${emp.id})</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="housing-card">
+        <div class="card-header">
+          <span class="apartment-name">${apt.name} (شقة ${apt.number})</span>
+          <span class="apartment-rent">${apt.rent.toLocaleString()} ج.م / شهر</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">العنوان: ${apt.address} | عدد الغرف: ${apt.rooms}</p>
+        <h4 style="font-size: 12px; font-weight:700; margin-bottom: 8px; color: var(--accent-color);">الموظفين المسكنين:</h4>
+        <div class="residents-list">
+          ${residentsHtml || '<span style="color:var(--text-muted); font-size:12px;">لا يوجد موظفون مسكنون حالياً</span>'}
+        </div>
+        <div style="display:flex; gap:8px; margin-top:16px; justify-content:flex-end;">
+          <button class="btn btn-secondary btn-mini" onclick="editApartment('${apt.id}')">تعديل الشقة</button>
+          <button class="btn btn-danger btn-mini" style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); color:var(--danger);" onclick="deleteApartment('${apt.id}')">حذف</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderHousingExportTable() {
+  const tbody = document.getElementById('housing-table-export-body');
+  if (!tbody) return;
+  
+  tbody.innerHTML = apartments.map(apt => {
+    const residentsNames = (apt.residents || []).map(rId => {
+      const emp = employees.find(e => e.id === rId);
+      return emp ? `${emp.name} (${emp.id})` : rId;
+    }).join(' - ');
+    
+    return `
+      <tr>
+        <td>${apt.name}</td>
+        <td>${apt.number}</td>
+        <td>${apt.address}</td>
+        <td>${apt.rooms}</td>
+        <td>${apt.rent}</td>
+        <td>${residentsNames}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterHousing() {
+  renderHousingCards();
+}
+
+function openAddApartmentModal() {
+  document.getElementById('apartment-id').value = '';
+  document.getElementById('form-add-apartment').reset();
+  populateApartmentTenantsCheckboxes([]);
+  openModal('modal-add-apartment');
+}
+
+function populateApartmentTenantsCheckboxes(selectedTenants) {
+  const container = document.getElementById('apartment-tenants-checkboxes');
+  if (!container) return;
+  
+  const activeEmps = employees.filter(e => e.status !== 'Terminated');
+  const visibleEmps = currentUser.role === 'Admin'
+    ? activeEmps
+    : activeEmps.filter(emp => projects.some(p => p.assignedEmployees.includes(emp.id) && currentUser.allowedProjects.includes(p.id)));
+
+  container.innerHTML = visibleEmps.map(emp => {
+    const isChecked = selectedTenants.includes(emp.id) ? 'checked' : '';
+    return `
+      <label style="display:flex; align-items:center; gap:8px; margin-bottom:6px; cursor:pointer;">
+        <input type="checkbox" name="apt-tenants" value="${emp.id}" ${isChecked}>
+        <span>${emp.name} (${emp.id})</span>
+      </label>
+    `;
+  }).join('');
+}
+
+function submitApartment() {
+  const id = document.getElementById('apartment-id').value;
+  const name = document.getElementById('apartment-name').value.trim();
+  const number = document.getElementById('apartment-number').value.trim();
+  const rooms = parseInt(document.getElementById('apartment-rooms').value) || 0;
+  const address = document.getElementById('apartment-address').value.trim();
+  const rent = parseFloat(document.getElementById('apartment-rent').value) || 0;
+  
+  // تجميع الموظفين المحددين
+  const checkboxes = document.querySelectorAll('input[name="apt-tenants"]:checked');
+  const residents = Array.from(checkboxes).map(cb => cb.value);
+  
+  if (id) {
+    // تعديل
+    const apt = apartments.find(a => a.id === id);
+    if (apt) {
+      apt.name = name;
+      apt.number = number;
+      apt.rooms = rooms;
+      apt.address = address;
+      apt.rent = rent;
+      apt.residents = residents;
+    }
+    logActivity(`تم تعديل بيانات السكن للشقة: ${name} (رقم ${number})`, 'info', 'system');
+  } else {
+    // إضافة شقة جديدة
+    const newApt = {
+      id: 'APT' + Date.now(),
+      name,
+      number,
+      rooms,
+      address,
+      rent,
+      residents
+    };
+    apartments.push(newApt);
+    logActivity(`تمت إضافة شقة سكنية جديدة: ${name} (رقم ${number})`, 'success', 'system');
+  }
+  
+  showToast('تم حفظ الشقة بنجاح');
+  closeModal('modal-add-apartment');
+  saveAndRefresh();
+}
+
+function editApartment(id) {
+  const apt = apartments.find(a => a.id === id);
+  if (!apt) return;
+  
+  document.getElementById('apartment-id').value = apt.id;
+  document.getElementById('apartment-name').value = apt.name;
+  document.getElementById('apartment-number').value = apt.number;
+  document.getElementById('apartment-rooms').value = apt.rooms;
+  document.getElementById('apartment-address').value = apt.address;
+  document.getElementById('apartment-rent').value = apt.rent;
+  
+  populateApartmentTenantsCheckboxes(apt.residents || []);
+  openModal('modal-add-apartment');
+}
+
+function deleteApartment(id) {
+  if (confirm('هل أنت متأكد من حذف هذه الشقة السكنية؟')) {
+    apartments = apartments.filter(a => a.id !== id);
+    logActivity(`تم حذف شقة سكنية من النظام`, 'warning', 'system');
+    showToast('تم حذف الشقة بنجاح');
+    saveAndRefresh();
+  }
+}
+
+// ==================== 18. رفع الصورة الشخصية للملف الشخصي (EMAK) ====================
+function handleProfilePhotoUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('حجم الصورة يتجاوز الحد الأقصى (2 ميجابايت)', 'error');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result;
+    
+    // تحديث المعاينة في المودال
+    const preview = document.getElementById('profile-avatar-preview');
+    if (preview) {
+      preview.innerHTML = `<img src="${base64}" class="profile-avatar-img" alt="Avatar">`;
+    }
+    
+    // حفظ الصورة الشخصية في المستخدم الحالي
+    if (currentUser) {
+      currentUser.avatar = base64;
+      const uIdx = users.findIndex(u => u.id === currentUser.id);
+      if (uIdx !== -1) {
+        users[uIdx].avatar = base64;
+      }
+      
+      // حفظ الجلسة محلياً والرفع
+      sessionStorage.setItem('novahr_session', JSON.stringify(currentUser));
+      
+      // تحديث الصورة في الشريط العلوي وجانب الاسم
+      const avatarEl = document.getElementById('current-user-avatar');
+      if (avatarEl) {
+        avatarEl.innerHTML = `<img src="${base64}" class="header-user-avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+      }
+      
+      showToast('تم رفع الصورة الشخصية بنجاح!');
+      saveAndRefresh();
+    }
+  };
+  reader.readAsDataURL(file);
 }
