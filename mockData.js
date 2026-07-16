@@ -21,7 +21,7 @@ window.initialUsers = [
     email: "admin@novahr.com",
     password: "admin123",
     role: "Admin", // مسؤول عام كامل الصلاحيات
-    permissions: ["dashboard", "employees", "attendance", "leaves", "leave-settings", "projects", "perf-rewards", "admin"],
+    permissions: ["dashboard", "employees", "attendance", "leaves", "leave-settings", "projects", "perf-rewards", "insurance", "housing", "admin"],
     allowedProjects: [] // يرى جميع المشاريع تلقائياً
   },
   {
@@ -70,6 +70,7 @@ window.initialProjects = [
     description: "أعمال رصف وتوسعة القطاع الغربي لطريق الساحل الدولي.",
     costCenter: "CC-202-RDS",
     allowanceRate: 20,
+    isRemote: true,
     assignedEmployees: ["EMP001", "EMP007"],
     weeklySchedule: {
       saturday: { checkIn: "07:30", checkOut: "16:30", note: "" },

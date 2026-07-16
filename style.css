@@ -1863,3 +1863,9 @@ textarea.form-control {
 @media (max-width: 768px) { .header-bar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; } .header-actions { gap: 6px; flex-wrap: wrap; } .header-title-section h1 { font-size: 18px; } .content-body { padding: 16px; } .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } .metric-value { font-size: 24px; } .actions-bar { flex-direction: column; gap: 10px; } .filters-wrapper { flex-wrap: wrap; gap: 8px; } .search-wrapper { width: 100%; } .search-input { width: 100%; } .modal-box { width: 95% !important; max-width: 95% !important; max-height: 90vh; margin: 5vh auto; } .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; } .table-premium { min-width: 700px; } .projects-grid { grid-template-columns: 1fr; } .dashboard-row { grid-template-columns: 1fr !important; } .sub-tab-bar { overflow-x: auto; flex-wrap: nowrap; } .sub-tab-btn { white-space: nowrap; font-size: 12px; padding: 8px 14px; } }
 @media (max-width: 480px) { .login-card { padding: 24px 20px; margin: 16px; } .login-title { font-size: 20px; } .header-bar { padding: 10px 12px; } .header-title-section h1 { font-size: 16px; } .header-actions .btn span { display: none; } .content-body { padding: 12px; } .metrics-grid { grid-template-columns: 1fr; gap: 10px; } .metric-value { font-size: 20px; } .modal-box { width: 98% !important; max-width: 98% !important; margin: 2vh auto; } .sidebar { width: 260px; } .table-premium th, .table-premium td { padding: 8px 10px; font-size: 12px; } .attendance-overview { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
 @media (max-width: 375px) { .header-title-section { display: none; } .metrics-grid { grid-template-columns: 1fr; } .attendance-overview { grid-template-columns: 1fr; } .login-card { padding: 20px 16px; } }
+
+/* كلاس التمرير الأفقي للصفحات والجداول العريضة */
+.page-container {
+  overflow-x: auto;
+  white-space: nowrap;
+}

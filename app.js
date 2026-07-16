@@ -618,7 +618,7 @@ function handleLogout() {
 
 // ==================== 3. التحكم في التبويبات والتجاوب (Navigation) ====================
 function switchTab(tabId) {
-  if (currentUser && !currentUser.permissions.includes(tabId)) {
+  if (currentUser && currentUser.role !== 'Admin' && !currentUser.permissions.includes(tabId)) {
     showToast("عذراً، لا تمتلك الصلاحيات الكافية للوصول لهذا التبويب.", "error");
     return;
   }
@@ -1006,6 +1006,30 @@ function toggleEmployeeView(view) {
   }
 }
 
+// نظام فرز دليل الموظفين
+window.employeeSortKey = localStorage.getItem('employee_sort_key') || 'id';
+window.employeeSortOrder = localStorage.getItem('employee_sort_order') || 'asc';
+
+window.toggleEmployeeSort = function(key) {
+  if (window.employeeSortKey === key) {
+    window.employeeSortOrder = window.employeeSortOrder === 'asc' ? 'desc' : 'asc';
+  } else {
+    window.employeeSortKey = key;
+    window.employeeSortOrder = 'asc';
+  }
+  localStorage.setItem('employee_sort_key', window.employeeSortKey);
+  localStorage.setItem('employee_sort_order', window.employeeSortOrder);
+  filterEmployees();
+}
+
+function updateSortIndicators() {
+  document.querySelectorAll('.sort-indicator').forEach(el => el.textContent = '');
+  const activeInd = document.getElementById(`sort-ind-${window.employeeSortKey}`);
+  if (activeInd) {
+    activeInd.textContent = window.employeeSortOrder === 'asc' ? ' 🔼' : ' 🔽';
+  }
+}
+
 // عرض دليل الموظفين
 function renderEmployeesTable(filteredList) {
   const tbody = document.getElementById('employees-table-body');
@@ -1017,12 +1041,27 @@ function renderEmployeesTable(filteredList) {
     return;
   }
   
-  // فرز الموظفين حسب القسم (الإدارة) ثم بالرقم الوظيفي
+  // فرز الموظفين حسب الترتيب المحدد
   filteredList.sort((a, b) => {
-    const deptCompare = (a.department || '').localeCompare(b.department || '');
-    if (deptCompare !== 0) return deptCompare;
-    return a.id.localeCompare(b.id);
+    let valA = a[window.employeeSortKey] || '';
+    let valB = b[window.employeeSortKey] || '';
+    
+    // مقارنة خاصة بحقول الرواتب واليوميات
+    if (window.employeeSortKey === 'salary') {
+      const realA = a.employmentType === 'Labor' ? (a.dailyWage || 0) : (a.salary || 0);
+      const realB = b.employmentType === 'Labor' ? (b.dailyWage || 0) : (b.salary || 0);
+      return window.employeeSortOrder === 'asc' ? realA - realB : realB - realA;
+    }
+
+    if (typeof valA === 'string') {
+      return window.employeeSortOrder === 'asc' ? valA.localeCompare(valB, 'ar') : valB.localeCompare(valA, 'ar');
+    } else {
+      return window.employeeSortOrder === 'asc' ? valA - valB : valB - valA;
+    }
   });
+
+  // تحديث مؤشرات الفرز في رؤوس الجدول
+  updateSortIndicators();
 
   filteredList.forEach(emp => {
     let statusClass = 'badge-active';
@@ -1224,8 +1263,9 @@ function submitAddEmployee() {
   const hireDate = document.getElementById('emp-hire-date').value;
   const age = parseInt(document.getElementById('emp-age').value) || 25;
   const email = document.getElementById('emp-email').value.trim();
+  const phone = document.getElementById('emp-phone').value.trim();
   const annualLeaves = parseInt(document.getElementById('emp-leaves').value) || 21;
-  const carriedOver = parseInt(document.getElementById('emp-carried-over').value) || 0;
+  const carriedOver = parseFloat(document.getElementById('emp-carried-over').value) || 0;
 
   if (!name || !title) {
     alert("يرجى ملء الحقول الإلزامية الاسم والمسمى.");
@@ -1285,7 +1325,7 @@ function submitAddEmployee() {
     branch: branch,
     contractingDivision: contracting,
     email: email,
-    phone: "",
+    phone: phone,
     salaryType: salaryType,
     salary: salaryType === 'daily' ? (salaryVal * 26) : salaryVal,
     dailyWage: salaryType === 'daily' ? salaryVal : 0,
@@ -1462,7 +1502,7 @@ function submitEditEmployee() {
   const email = document.getElementById('edit-emp-email').value.trim();
   const phone = document.getElementById('edit-emp-phone').value.trim();
   const annualLeaves = parseInt(document.getElementById('edit-emp-leaves').value) || 21;
-  const carriedOver = parseInt(document.getElementById('edit-emp-carried-over').value) || 0;
+  const carriedOver = parseFloat(document.getElementById('edit-emp-carried-over').value) || 0;
 
   const emp = employees.find(e => e.id === id);
   if (emp) {
@@ -1704,6 +1744,14 @@ function viewEmployeeProfile(id) {
           <div class="profile-meta-item">
             <span class="profile-meta-label">الراتب / اليومية:</span>
             <span class="profile-meta-value">${emp.salaryType === 'daily' ? `${emp.dailyWage} ج/يومية` : `${emp.salary.toLocaleString()} ج`}</span>
+          </div>
+          <div class="profile-meta-item">
+            <span class="profile-meta-label">البريد الإلكتروني:</span>
+            <span class="profile-meta-value">${emp.email || '--'}</span>
+          </div>
+          <div class="profile-meta-item">
+            <span class="profile-meta-label">رقم الهاتف:</span>
+            <span class="profile-meta-value" style="color:var(--info); font-weight:600;">${emp.phone || '--'}</span>
           </div>
           
           <!-- الحقول المخصصة المضافة -->
@@ -2173,13 +2221,21 @@ function renderLeaveBalances() {
       if (emp.age >= 50 || calculatedService >= 10) legalQuota = 30;
       
       const activeProj = projects.find(p => p.assignedEmployees.includes(emp.id) && p.status === 'Active');
-      if (activeProj && activeProj.allowanceRate >= 15) {
+      if (activeProj && activeProj.isRemote) {
         siteBonus = 7;
       }
     }
     
     const totalQuota = legalQuota + siteBonus;
-    const monthAdded = emp.leaveStats ? emp.leaveStats.monthAdded : (Math.round((totalQuota / 12) * 100) / 100);
+    
+    // إذا كان الموظف في مشروع منطقة نائية، يجب احتساب الإضافة الشهرية التراكمية الدقيقة: (الرصيد الاعتيادي / 12) + (7 / 12)
+    const activeProj = projects.find(p => p.assignedEmployees.includes(emp.id) && p.status === 'Active');
+    let monthAdded;
+    if (activeProj && activeProj.isRemote) {
+      monthAdded = parseFloat((totalQuota / 12).toFixed(2));
+    } else {
+      monthAdded = emp.leaveStats ? emp.leaveStats.monthAdded : parseFloat((totalQuota / 12).toFixed(2));
+    }
     
     const currentMonthStr = selectedDate.substring(0, 7);
     let monthConsumed = 0;
@@ -2218,6 +2274,53 @@ function renderLeaveBalances() {
       </tr>
     `;
   });
+}
+
+window.runMonthlyLeaveAccrual = function() {
+  if (!confirm("هل أنت متأكد من رغبتك في تشغيل دورة احتساب الإجازات الشهرية وإضافة المخصص الشهري لكافة الموظفين؟")) {
+    return;
+  }
+  
+  const isEgyLawActive = localStorage.getItem('novahr_org_egy_law') !== 'false';
+  let processedCount = 0;
+  
+  employees.forEach(emp => {
+    if (emp.status !== 'Terminated' && emp.employmentType === 'Staff') {
+      let legalQuota = emp.leaveBalance.annual;
+      let siteBonus = 0;
+      
+      if (isEgyLawActive) {
+        legalQuota = 21;
+        const calculatedService = calculateYearsOfService(emp.hireDate, null);
+        if (emp.age >= 50 || calculatedService >= 10) legalQuota = 30;
+        
+        const activeProj = projects.find(p => p.assignedEmployees.includes(emp.id) && p.status === 'Active');
+        if (activeProj && activeProj.isRemote) {
+          siteBonus = 7;
+        }
+      }
+      
+      const totalQuota = legalQuota + siteBonus;
+      
+      // احتساب القيمة المضافة الشهرية
+      const activeProj = projects.find(p => p.assignedEmployees.includes(emp.id) && p.status === 'Active');
+      let monthAdded;
+      if (activeProj && activeProj.isRemote) {
+        monthAdded = parseFloat((totalQuota / 12).toFixed(2));
+      } else {
+        monthAdded = emp.leaveStats && emp.leaveStats.monthAdded !== undefined
+          ? parseFloat(emp.leaveStats.monthAdded)
+          : parseFloat((totalQuota / 12).toFixed(2));
+      }
+        
+      emp.leaveBalance.annual = parseFloat((emp.leaveBalance.annual + monthAdded).toFixed(2));
+      processedCount++;
+    }
+  });
+  
+  logActivity(`تم تشغيل دورة احتساب الإجازات الشهرية بنجاح لعدد ${processedCount} موظف.`, 'success');
+  showToast(`تم إضافة الأرصدة الشهرية بنجاح لـ ${processedCount} موظف.`);
+  saveAndRefresh();
 }
 
 function openEditLeaveBalances(empId) {
@@ -2432,7 +2535,7 @@ function renderProjectsList() {
     container.innerHTML += `
       <div class="project-card">
         <div class="project-header">
-          <span class="project-title">${p.name}</span>
+          <span class="project-title">${p.name} ${p.isRemote ? `<span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); font-size:11px; padding: 2px 6px; margin-right:8px; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="map-pin" style="width:10px;height:10px;"></i>منطقة نائية</span>` : ''}</span>
           <span class="badge ${statusClass}">${statusTxt}</span>
         </div>
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px; line-height:1.6; min-height:40px;">${p.description}</p>
@@ -2504,6 +2607,7 @@ function submitAddProject() {
   const name = document.getElementById('proj-name').value.trim();
   const costCenter = document.getElementById('proj-cost-center').value.trim();
   const allowance = parseFloat(document.getElementById('proj-allowance').value) || 10;
+  const isRemote = document.getElementById('proj-is-remote').checked;
   const desc = document.getElementById('proj-desc').value.trim();
   
   const memoSpan = document.getElementById('txt-proj-memo-file-name');
@@ -2530,6 +2634,7 @@ function submitAddProject() {
     description: desc,
     costCenter: costCenter,
     allowanceRate: allowance,
+    isRemote: isRemote,
     checkInTime: weeklySchedule.sunday.checkIn || "08:00",
     checkOutTime: weeklySchedule.sunday.checkOut || "17:00",
     weeklySchedule: weeklySchedule,
@@ -2581,6 +2686,7 @@ function openEditProjectModal(projId) {
   document.getElementById('edit-proj-cost-center').value = p.costCenter || '';
   document.getElementById('edit-proj-allowance').value = p.allowanceRate || 10;
   document.getElementById('edit-proj-desc').value = p.description || '';
+  document.getElementById('edit-proj-is-remote').checked = p.isRemote || false;
   
   const memoSpan = document.getElementById('edit-txt-proj-memo-file-name');
   if (memoSpan) {
@@ -2620,6 +2726,7 @@ function submitEditProject() {
   const name = document.getElementById('edit-proj-name').value.trim();
   const costCenter = document.getElementById('edit-proj-cost-center').value.trim();
   const allowance = parseFloat(document.getElementById('edit-proj-allowance').value) || 10;
+  const isRemote = document.getElementById('edit-proj-is-remote').checked;
   const desc = document.getElementById('edit-proj-desc').value.trim();
   
   const memoSpan = document.getElementById('edit-txt-proj-memo-file-name');
@@ -2647,6 +2754,7 @@ function submitEditProject() {
   p.costCenter = costCenter;
   p.allowanceRate = allowance;
   p.description = desc;
+  p.isRemote = isRemote;
   p.memoFileName = memoFile;
   p.weeklySchedule = weeklySchedule;
   
@@ -3558,7 +3666,7 @@ function addSystemUserAccount() {
     projChecks.forEach(pc => allowedProjs.push(pc.value));
   } else {
     // المسؤول يملك الصلاحيات الكاملة
-    perms = ["dashboard", "employees", "attendance", "leaves", "projects", "disciplinary", "performance", "admin"];
+    perms = ["dashboard", "employees", "attendance", "leaves", "leave-settings", "projects", "perf-rewards", "insurance", "housing", "admin"];
   }
 
   const newUser = {

@@ -382,14 +382,14 @@
             <table class="table-premium" id="employees-table-print">
               <thead>
                 <tr>
-                  <th id="th-emp-id">الرقم الوظيفي</th>
-                  <th id="th-emp-name">الموظف / العامل</th>
-                  <th id="th-emp-title">المسمى الوظيفي</th>
-                  <th id="th-emp-type">نوع التوظيف</th>
-                  <th id="th-emp-dept">القسم والفروع</th>
-                  <th id="th-emp-contracting">قسم المقاولات</th>
-                  <th id="th-emp-salary">الراتب الأساسي / اليومية</th>
-                  <th id="th-emp-status">الحالة</th>
+                  <th id="th-emp-id" onclick="toggleEmployeeSort('id')" style="cursor: pointer; user-select: none;">الرقم الوظيفي <span class="sort-indicator" id="sort-ind-id"></span></th>
+                  <th id="th-emp-name" onclick="toggleEmployeeSort('name')" style="cursor: pointer; user-select: none;">الموظف / العامل <span class="sort-indicator" id="sort-ind-name"></span></th>
+                  <th id="th-emp-title" onclick="toggleEmployeeSort('title')" style="cursor: pointer; user-select: none;">المسمى الوظيفي <span class="sort-indicator" id="sort-ind-title"></span></th>
+                  <th id="th-emp-type" onclick="toggleEmployeeSort('employmentType')" style="cursor: pointer; user-select: none;">نوع التوظيف <span class="sort-indicator" id="sort-ind-employmentType"></span></th>
+                  <th id="th-emp-dept" onclick="toggleEmployeeSort('department')" style="cursor: pointer; user-select: none;">القسم والفروع <span class="sort-indicator" id="sort-ind-department"></span></th>
+                  <th id="th-emp-contracting" onclick="toggleEmployeeSort('contractingDivision')" style="cursor: pointer; user-select: none;">قسم المقاولات <span class="sort-indicator" id="sort-ind-contractingDivision"></span></th>
+                  <th id="th-emp-salary" onclick="toggleEmployeeSort('salary')" style="cursor: pointer; user-select: none;">الراتب الأساسي / اليومية <span class="sort-indicator" id="sort-ind-salary"></span></th>
+                  <th id="th-emp-status" onclick="toggleEmployeeSort('status')" style="cursor: pointer; user-select: none;">الحالة <span class="sort-indicator" id="sort-ind-status"></span></th>
                   <th id="th-emp-actions">العمليات</th>
                 </tr>
               </thead>
@@ -549,6 +549,10 @@
             <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
               <span id="leaves-tbl-lbl-balances">أرصدة إجازات الموظفين المفصلة (السنوية والمرحلة والراحات)</span>
               <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-mini" onclick="runMonthlyLeaveAccrual()" title="تشغيل دورة الاحتساب الشهري">
+                  <i data-lucide="play" style="width:12px;height:12px;vertical-align:middle;margin-left:4px;"></i>
+                  <span>تشغيل الدورة الشهرية</span>
+                </button>
                 <button class="btn btn-secondary btn-mini" onclick="exportTableToExcel('leave-balances-table', 'leave_accruals')">تصدير أرصدة الإجازات</button>
                 <button class="btn btn-secondary btn-mini" onclick="openModal('modal-import-excel')" title="استيراد من Excel">
                   <i data-lucide="upload"></i>
@@ -1415,8 +1419,12 @@
               <input type="number" class="form-control" id="emp-age" min="18" max="70" required value="25">
             </div>
             <div class="form-group">
-              <label class="form-label">البريد الإلكتروني / هاتف</label>
+              <label class="form-label">البريد الإلكتروني</label>
               <input type="email" class="form-control" id="emp-email" required placeholder="name@company.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">رقم هاتف الموظف</label>
+              <input type="text" class="form-control" id="emp-phone" required placeholder="مثال: 01012345678">
             </div>
             <div class="form-group">
               <label class="form-label">رصيد الإجازات السنوية المستحق (مبدئي)</label>
@@ -1424,7 +1432,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">الرصيد المرحل من سنوات سابقة</label>
-              <input type="number" class="form-control" id="emp-carried-over" value="0">
+              <input type="number" class="form-control" id="emp-carried-over" value="0" step="0.01">
             </div>
             
             <!-- الحقول المخصصة الإضافية التي تنشأ ديناميكياً من الإعدادات -->
@@ -1541,7 +1549,7 @@
             </div>
             <div class="form-group">
               <label class="form-label">الرصيد المرحل من سنوات سابقة</label>
-              <input type="number" class="form-control" id="edit-emp-carried-over" required>
+              <input type="number" class="form-control" id="edit-emp-carried-over" required step="0.01">
             </div>
             
             <!-- الحقول المخصصة الإضافية للتعديل -->
@@ -1686,6 +1694,10 @@
               <label class="form-label">الـ Allowances (نسبة البدلات للمشروع %)</label>
               <input type="number" class="form-control" id="proj-allowance" required value="10" placeholder="مثال: 10%">
             </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:28px;">
+              <input type="checkbox" id="proj-is-remote" style="width:18px; height:18px;">
+              <label class="form-label" for="proj-is-remote" style="margin-bottom:0; cursor:pointer;">منطقة نائية؟ (تمنح إجازات إضافية)</label>
+            </div>
             
             <!-- حقول مواعيد العمل المخصصة للمشروع (أيام الأسبوع) -->
             <div class="form-group" style="grid-column: span 2;">
@@ -1799,6 +1811,10 @@
             <div class="form-group">
               <label class="form-label">الـ Allowances (نسبة البدلات للمشروع %)</label>
               <input type="number" class="form-control" id="edit-proj-allowance" required value="10" placeholder="مثال: 10%">
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:28px;">
+              <input type="checkbox" id="edit-proj-is-remote" style="width:18px; height:18px;">
+              <label class="form-label" for="edit-proj-is-remote" style="margin-bottom:0; cursor:pointer;">منطقة نائية؟ (تمنح إجازات إضافية)</label>
             </div>
             
             <!-- حقول مواعيد العمل المخصصة للمشروع (أيام الأسبوع) -->
